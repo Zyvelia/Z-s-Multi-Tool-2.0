@@ -89,6 +89,19 @@ def mark_all_read() -> None:
         _save()
 
 
+def clear_all() -> None:
+    _ensure_loaded()
+    with _lock:
+        _events.clear()
+        _save()
+    listeners = list(_listeners)
+    for cb in listeners:
+        try:
+            cb({})
+        except Exception:
+            pass
+
+
 def subscribe(callback) -> None:
     with _lock:
         if callback not in _listeners:

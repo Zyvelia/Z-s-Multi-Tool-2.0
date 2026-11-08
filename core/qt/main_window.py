@@ -18,6 +18,7 @@ from core import paths
 from core.qt.catalog_view import CatalogView
 from core.qt.marketplace_view import MarketplaceView
 from core.qt.now_view import NowView
+from core.qt.loading_view import ZModLoadingView
 from core.qt.settings_view import SettingsView
 from core.qt.theme import bundle_from_settings, qss_for_bundle
 
@@ -59,6 +60,8 @@ class MainWindow(QMainWindow):
         )
         self.qt_tool_host = QStackedWidget()
         self.qt_tool_host.setObjectName("QtToolHost")
+        self.qt_loading = ZModLoadingView()
+        self.qt_tool_host.addWidget(self.qt_loading)
 
         self.stack.addWidget(self.catalog)
         self.stack.addWidget(self.now)
@@ -128,6 +131,14 @@ class MainWindow(QMainWindow):
             self.stack.setCurrentWidget(self.settings_view)
         elif name == "qt_tool":
             self.stack.setCurrentWidget(self.qt_tool_host)
+
+    def show_qt_loading(self, message: str = "Loading module…", module_id: str | None = None):
+        from core.theme_studio import motion_appearance_for
+
+        self.qt_loading.set_message(message)
+        self.qt_loading.apply_motion_profile(motion_appearance_for(self.settings, module_id))
+        self.qt_tool_host.setCurrentWidget(self.qt_loading)
+        self.show_qt_page("qt_tool")
 
     def show_qt_tool(self, page):
         if self.qt_tool_host.indexOf(page) < 0:

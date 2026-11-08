@@ -25,6 +25,26 @@ from core.services import activity_log
 
 REFRESH_MS = 2500
 
+NOW_PANELS = {
+    "servers": {
+        "label": "Servers",
+        "tool": "Game Server Manager",
+        "agent": "modules.Gaming.Game Server Manager.agent_api",
+    },
+    "hub": {
+        "label": "Remote Hub",
+        "tool": "Remote Hub",
+        "agent": "modules.Network.remote_hub.agent_api",
+    },
+    "media": {"label": "Now playing", "tool": "Media Player"},
+    "notices": {"label": "Notifications", "tool": None},
+    "watchdog": {"label": "Watchdog + agent", "tool": None},
+}
+
+
+def default_now_widgets() -> list[str]:
+    return list(NOW_PANELS.keys())
+
 
 class NowView(QWidget):
     def __init__(self, settings, plugin_manager, page_manager, parent=None):
@@ -70,9 +90,17 @@ class NowView(QWidget):
 
         self._build_watchdog()
         self._body.addStretch(1)
+        self._cards = {
+            "servers": self.servers_box,
+            "hub": self.hub_box,
+            "media": self.media_box,
+            "notices": self.notice_box,
+            "watchdog": self.watchdog_frame,
+        }
         activity_log.subscribe(lambda _e: QTimer.singleShot(0, self._refresh_notices))
 
     def on_show(self):
+        self._apply_panel_visibility()
         self.refresh()
         self._timer.start()
 
@@ -88,7 +116,13 @@ class NowView(QWidget):
         title.setObjectName("AccentTitle")
         self.strip = QLabel("Reading live state…")
         self.strip.setObjectName("Muted")
-        lay.addWidget(title)
+        row = QHBoxLayout()
+        row.addWidget(title)
+        row.addStretch(1)
+        customize = QPushButton("Customize board")
+        customize.clicked.connect(self._customize_board)
+        row.addWidget(customize)
+        lay.addLayout(row)
         lay.addWidget(self.strip)
         self._body.addWidget(header)
 
@@ -148,7 +182,52 @@ class NowView(QWidget):
         row.addWidget(self.retry_box)
         row.addStretch(1)
         lay.addLayout(row)
+        self.watchdog_frame = frame
         self._body.addWidget(frame)
+
+    def _customize_board(self):
+        from core.qt.now_board_dialog import NowBoardCustomizeDialog
+
+        dlg = NowBoardCustomizeDialog(self.settings, self.plugin_manager, self)
+        if dlg.exec():
+            self._apply_panel_visibility()
+            self.refresh()
+
+    def _has_tool(self, name: str | None) -> bool:
+        if not name:
+            return True
+        for tool in self.plugin_manager.get_tools():
+            if tool.get("name") == name:
+                return True
+        return False
+
+    def _agent_api_ready(self, module_path: str | None) -> bool:
+        if not module_path:
+            return True
+        try:
+            importlib.import_module(module_path)
+            return True
+        except Exception:
+            return False
+
+    def _panel_enabled(self, panel_id: str) -> bool:
+        enabled = self.settings.get("now_board_widgets")
+        if not isinstance(enabled, list) or not enabled:
+            enabled = default_now_widgets()
+        if panel_id not in enabled:
+            return False
+        meta = NOW_PANELS.get(panel_id, {})
+        tool = meta.get("tool")
+        if tool and not self._has_tool(tool):
+            return False
+        agent = meta.get("agent")
+        if agent and not self._agent_api_ready(agent):
+            return False
+        return True
+
+    def _apply_panel_visibility(self):
+        for panel_id, widget in self._cards.items():
+            widget.setVisible(self._panel_enabled(panel_id))
 
     def _save_retries(self, value):
         try:
@@ -157,26 +236,39 @@ class NowView(QWidget):
             pass
 
     def refresh(self):
-        servers = self._servers()
-        hub = self._hub_status()
-        playing = self._now_playing()
+        self._apply_panel_visibility()
+        servers = self._servers() if self._panel_enabled("servers") else []
+        hub = self._hub_status() if self._panel_enabled("hub") else None
+        playing = self._now_playing() if self._panel_enabled("media") else {}
         up = sum(1 for s in servers if s.get("running"))
-        live_n = sum(1 for v in (hub.get("live_apps") or {}).values() if v)
-        unread = activity_log.unread_count()
-        bits = [
-            f"{up} server{'s' if up != 1 else ''} up" if servers else "no servers",
-            "Hub live" if live_n else "Hub offline",
-            playing.get("label") or "nothing playing",
-        ]
+        live_n = 0
+        if isinstance(hub, dict):
+            live_n = sum(1 for v in (hub.get("live_apps") or {}).values() if v)
+        unread = activity_log.unread_count() if self._panel_enabled("notices") else 0
+        bits = []
+        if self._panel_enabled("servers"):
+            bits.append(
+                f"{up} server{'s' if up != 1 else ''} up" if servers else "no servers"
+            )
+        if self._panel_enabled("hub"):
+            bits.append("Hub live" if live_n else "Hub offline")
+        if self._panel_enabled("media"):
+            bits.append(playing.get("label") or "nothing playing")
         if unread:
             bits.append(f"{unread} new")
-        self.strip.setText("  ·  ".join(bits))
-        self._render_servers(servers)
-        self._render_hub(hub, live_n)
-        self._render_media(playing)
-        self._refresh_notices()
+        self.strip.setText("  ·  ".join(bits) if bits else "Nothing enabled — use Customize board")
+        if self._panel_enabled("servers"):
+            self._render_servers(servers)
+        if self._panel_enabled("hub"):
+            self._render_hub(hub, live_n)
+        if self._panel_enabled("media"):
+            self._render_media(playing)
+        if self._panel_enabled("notices"):
+            self._refresh_notices()
 
     def _servers(self):
+        if not self._has_tool("Game Server Manager"):
+            return []
         try:
             api = importlib.import_module("modules.Gaming.Game Server Manager.agent_api")
             return api.load_servers_safe()
@@ -184,14 +276,22 @@ class NowView(QWidget):
             return []
 
     def _hub_status(self):
+        if not self._has_tool("Remote Hub"):
+            return None
         try:
             api = importlib.import_module("modules.Network.remote_hub.agent_api")
             return api.status()
-        except Exception as e:
-            return {"error": str(e), "live_apps": {}, "running": False}
+        except Exception:
+            return None
 
     def _now_playing(self):
-        engine = getattr(self.page_manager, "music_engine", None)
+        # Engine may live on host (ServiceHost) for ZMods Media Player,
+        # or on page_manager for bundled builds — check both.
+        container = getattr(self.page_manager, "container", None)
+        engine = (
+            getattr(container, "music_engine", None)
+            or getattr(self.page_manager, "music_engine", None)
+        )
         if engine is None:
             return {"label": "", "state": "idle"}
         try:
@@ -286,11 +386,8 @@ class NowView(QWidget):
     def _render_hub(self, hub, live_n):
         self._clear_inner(self.hub_body)
         lay = self.hub_body.layout()
-        if hub.get("error"):
-            err = QLabel(str(hub["error"]))
-            err.setObjectName("Error")
-            err.setWordWrap(True)
-            lay.addWidget(err)
+        if not hub:
+            self._muted(lay, "Remote Hub is not installed.")
             lay.addStretch(1)
             return
         installed = bool(hub.get("installed"))
@@ -348,12 +445,31 @@ class NowView(QWidget):
         lay.addWidget(btn, alignment=Qt.AlignmentFlag.AlignLeft)
         lay.addStretch(1)
 
+    def _notice_events(self, limit: int = 12) -> list[dict]:
+        events = activity_log.recent(limit * 3)
+        out: list[dict] = []
+        for event in events:
+            title = str(event.get("title") or "")
+            detail = str(event.get("detail") or "")
+            if title == "Unhandled exception":
+                continue
+            if "No module named" in detail:
+                continue
+            if "NameError:" in detail and "is not defined" in detail:
+                continue
+            if "KeyError:" in detail and len(detail) < 80:
+                continue
+            out.append(event)
+            if len(out) >= limit:
+                break
+        return out
+
     def _refresh_notices(self):
         if not hasattr(self, "notice_list"):
             return
         self._clear_inner(self.notice_list)
         lay = self.notice_list.layout()
-        events = activity_log.recent(12)
+        events = self._notice_events(12)
         if not events:
             self._muted(lay, "No activity yet. Agent calls and crashes show up here.")
             lay.addStretch(1)
@@ -371,13 +487,23 @@ class NowView(QWidget):
             lay.addWidget(line)
             if event.get("detail"):
                 self._muted(lay, event["detail"])
+        row = QHBoxLayout()
         mark = QPushButton("Mark read")
         mark.clicked.connect(self._mark_read)
-        lay.addWidget(mark, alignment=Qt.AlignmentFlag.AlignLeft)
+        row.addWidget(mark)
+        clear = QPushButton("Clear")
+        clear.clicked.connect(self._clear_notices)
+        row.addWidget(clear)
+        row.addStretch(1)
+        lay.addLayout(row)
         lay.addStretch(1)
 
     def _mark_read(self):
         activity_log.mark_all_read()
+        self._refresh_notices()
+
+    def _clear_notices(self):
+        activity_log.clear_all()
         self._refresh_notices()
 
     def _open(self, name: str):

@@ -6,6 +6,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from core.marketplace import dirs
+from core.version import APP_VERSION
 
 
 def load_author() -> str:
@@ -42,7 +43,7 @@ def create_submission(
     category: str = "Utilities",
     icon: str = "📦",
     website: str = "",
-    min_app_version: str = "4.0.5",
+    min_app_version: str | None = None,
 ) -> Path:
     """Create a portable .zmod submission without any publishing credentials."""
     root = Path(module_root).expanduser().resolve()
@@ -74,7 +75,7 @@ def create_submission(
         "category": category.strip() or "Utilities",
         "icon": icon.strip() or "📦",
         "website": website.strip(),
-        "min_app_version": min_app_version.strip() or "4.0.5",
+        "min_app_version": (min_app_version or APP_VERSION).strip() or APP_VERSION,
         "submitted_at": timestamp.isoformat(),
         "relpath": module_id,
     }

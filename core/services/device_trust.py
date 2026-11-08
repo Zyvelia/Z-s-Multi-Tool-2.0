@@ -145,25 +145,38 @@ def revoke_all() -> None:
     save(data)
 
 
+def clear_revoked() -> int:
+    """Drop phones already revoked. Active phones stay paired."""
+    data = load()
+    devices = [d for d in data.get("devices", []) if isinstance(d, dict)]
+    kept = [d for d in devices if not d.get("revoked")]
+    removed = len(devices) - len(kept)
+    if removed:
+        data["devices"] = kept
+        save(data)
+    return removed
+
+
 def _hdr(headers, name: str) -> str:
     return (headers.get(name) or headers.get(name.lower()) or "").strip()
 
 
-def verify_request(headers, method: str, path: str, query: dict | None = None) -> tuple[bool, str]:
-    if not is_required():
-        return True, ""
+def identify_request(headers, method: str, path: str, query: dict | None = None) -> tuple[str, str]:
+    """Return (device_id, error). Both empty means the request did not identify a phone."""
     query = query or {}
     hid = _hdr(headers, HDR_ID) or str(query.get("device_id") or "").strip()
     ts = _hdr(headers, HDR_TS) or str(query.get("ts") or "").strip()
     sig = _hdr(headers, HDR_SIG) or str(query.get("sig") or "").strip()
+    if not hid and not ts and not sig:
+        return "", ""
     if not hid or not ts or not sig:
-        return False, "This PC only answers paired phones. Pair in Settings, or revoke is on Remote Hub."
+        return "", "This phone's device signature is incomplete."
     try:
         when = int(ts)
     except ValueError:
-        return False, "Bad device timestamp."
+        return "", "Bad device timestamp."
     if abs(time.time() - when) > SKEW:
-        return False, "Device clock is too far off. Check the phone time."
+        return "", "Device clock is too far off. Check the phone time."
 
     data = load()
     device = None
@@ -172,18 +185,29 @@ def verify_request(headers, method: str, path: str, query: dict | None = None) -
             device = d
             break
     if device is None:
-        return False, "Unknown phone. Pair it from Remote Hub."
+        return "", "Unknown phone. Pair it from Remote Hub."
     if device.get("revoked") or not device.get("secret"):
-        return False, "This phone was revoked on the PC. Pair again if it's still yours."
+        return "", "This phone was revoked on the PC. Pair again if it's still yours."
 
     msg = f"{ts}.{method.upper()}.{path}".encode("utf-8")
     expect = hmac.new(device["secret"].encode("utf-8"), msg, hashlib.sha256).hexdigest()
     if not hmac.compare_digest(expect, sig.lower()):
-        return False, "Device signature failed. If this phone was copied, revoke it on the PC."
+        return "", "Device signature failed. If this phone was copied, revoke it on the PC."
 
     device["last_seen"] = time.time()
     save(data)
-    return True, hid
+    return hid, ""
+
+
+def verify_request(headers, method: str, path: str, query: dict | None = None) -> tuple[bool, str]:
+    if not is_required():
+        return True, ""
+    device_id, err = identify_request(headers, method, path, query)
+    if err:
+        return False, err
+    if not device_id:
+        return False, "This PC only answers paired phones. Pair in Settings, or revoke is on Remote Hub."
+    return True, device_id
 
 
 # just_audio (and similar) hit these as bare URLs — no custom headers.
@@ -192,19 +216,8 @@ def verify_request(headers, method: str, path: str, query: dict | None = None) -
 SKIP_PATH_PREFIXES = ("/api/stream",)
 
 
-def allow_handler(handler) -> bool:
-    """Call at the top of do_GET/do_POST. Sends 403 JSON and returns False if blocked."""
-    from urllib.parse import parse_qs, urlsplit
-
-    parts = urlsplit(handler.path)
-    path = parts.path
-    if any(path.startswith(prefix) for prefix in SKIP_PATH_PREFIXES):
-        return True
-    query = {k: (v[0] if v else "") for k, v in parse_qs(parts.query).items()}
-    ok, err = verify_request(handler.headers, handler.command, path, query)
-    if ok:
-        return True
-    payload = json.dumps({"ok": False, "error": err, "code": "device_untrusted"}).encode("utf-8")
+def _forbid(handler, message: str, code: str) -> bool:
+    payload = json.dumps({"ok": False, "error": message, "code": code}).encode("utf-8")
     try:
         handler.send_response(403)
         handler.send_header("Content-Type", "application/json")
@@ -218,3 +231,34 @@ def allow_handler(handler) -> bool:
     except Exception:
         pass
     return False
+
+
+def allow_handler(handler) -> bool:
+    """Call at the top of do_GET/do_POST. Sends 403 JSON and returns False if blocked."""
+    from urllib.parse import parse_qs, urlsplit
+
+    from core.services import capability_passes
+
+    parts = urlsplit(handler.path)
+    path = parts.path
+    query = {k: (v[0] if v else "") for k, v in parse_qs(parts.query).items()}
+    device_id, ident_err = identify_request(handler.headers, handler.command, path, query)
+    if ident_err:
+        return _forbid(handler, ident_err, "device_untrusted")
+
+    capability, port = capability_passes.resolve_capability(handler, path)
+    stream = any(path.startswith(prefix) for prefix in SKIP_PATH_PREFIXES)
+    if stream and not device_id and not capability_passes.any_scoped():
+        return True
+
+    if is_required() and not device_id and not stream:
+        return _forbid(
+            handler,
+            "This PC only answers paired phones. Pair in Settings, or revoke is on Remote Hub.",
+            "device_untrusted",
+        )
+
+    allowed, reason = capability_passes.access_decision(device_id, capability, port)
+    if not allowed:
+        return _forbid(handler, reason, "pass_denied")
+    return True

@@ -10,6 +10,11 @@ def _resolve_page(spec):
     return getattr(importlib.import_module(mod_name), cls_name)
 
 
+def resolve_qt_page(spec):
+    """Import and return a ZMod Qt page class (safe to call off the UI thread)."""
+    return _resolve_page(spec)
+
+
 class PluginManager:
 
     def __init__(self):
@@ -37,6 +42,8 @@ class PluginManager:
         tool.pop("page_class", None)
         tool.pop("widget", None)
         if qt_page is not None:
+            tool["_qt_page_spec"] = qt_page
+
             def _open_qt(manager, pc=qt_page, mid=name):
                 from core.qt.module_shell import open_qt_module
 
@@ -56,15 +63,54 @@ class PluginManager:
     # PLUGIN LOADER
     # =====================================================
 
-    def load_plugins(self, module_folder="modules"):
+    def load_plugins(self, module_folder="modules", *, lazy: bool | None = None):
         """
         Auto-import modules and let them self-register
         via `register(manager)` function.
+
+        When *lazy* is true (default from settings), only read ``register({...})``
+        metadata from source files at startup; import each package when a tool
+        is opened.
         """
 
         self.clear()
 
-        print("[PluginManager] Loading plugins...")
+        if lazy is None:
+            try:
+                from core.settings import SettingsManager
+
+                lazy = bool(SettingsManager().get("lazy_load_plugins", True))
+            except Exception:
+                lazy = True
+
+        print(
+            "[PluginManager] Loading plugins"
+            + (" (lazy metadata scan)…" if lazy else "…")
+        )
+        self._lazy_mode = lazy
+
+        # Put any previously-installed Marketplace module dependencies
+        # (bundled Python wheels, native asset packs like VLC/ffmpeg) on
+        # sys.path / the DLL search path *before* importing any module that
+        # might need them.
+        try:
+            from core.marketplace import pydeps
+            pydeps.activate()
+        except Exception as exc:
+            print("[PluginManager] pydeps.activate() failed:", exc)
+        try:
+            from core.marketplace import native_assets
+            native_assets.apply_pending_native_installs()
+            native_assets.activate_installed()
+            # Point python-vlc at the marketplace-installed libvlc.dll so it
+            # doesn't fall back to a relative CWD lookup that fails in frozen builds.
+            from core.marketplace import dirs as _mpdirs
+            import os as _os
+            _vlc_dir = _mpdirs.native_assets_root() / "vlc-win64"
+            if _vlc_dir.is_dir():
+                _os.environ.setdefault("PYTHON_VLC_LIB_PATH", str(_vlc_dir / "libvlc.dll"))
+        except Exception as exc:
+            print("[PluginManager] native_assets.activate_installed() failed:", exc)
 
         # When frozen (PyInstaller), --add-data files are extracted to
         # sys._MEIPASS at runtime, NOT to the exe's working directory.
@@ -78,39 +124,141 @@ class PluginManager:
 
         scan_path = os.path.join(base_path, module_folder)
 
-        self._enable_marketplace_overlay()
-
-        # Marketplace-only mode lets the core app stop shipping module code.
-        # The modules/ folder can remain in the distribution during migration,
-        # but when this setting is enabled only installed marketplace overlays
-        # are loaded. This makes module selection independent from the core app.
-        marketplace_only = False
+        # Public/Client builds must never treat modules that happen to be
+        # present inside the frozen PyInstaller image as installed ZMods.
+        # PyInstaller can pull individual `modules.*` packages into a Client
+        # because Core has optional runtime references to them. If we scan
+        # the frozen `modules/` directory here, those unrelated dependencies
+        # become visible as user-installed tools.
+        #
+        # Developer builds (and normal source runs) are allowed to scan the
+        # bundled source tree so the Publisher can develop/test ZMods.
         try:
-            from core.settings import SettingsManager
-            marketplace_only = bool(SettingsManager().get("marketplace_only"))
+            from core.marketplace.dev_loader import is_developer_build
+            allow_bundled_scan = bool(is_developer_build())
         except Exception:
-            marketplace_only = False
+            allow_bundled_scan = not getattr(sys, "frozen", False)
 
-        if not marketplace_only and os.path.exists(scan_path):
-            self._scan_and_load(scan_path, module_folder)
+        self._enable_marketplace_overlay()
+        if allow_bundled_scan and os.path.exists(scan_path):
+            if lazy:
+                self._scan_and_register_lazy(scan_path, module_folder)
+            else:
+                self._scan_and_load(scan_path, module_folder)
             self._tag_untagged("bundled")
-        elif marketplace_only:
-            print("[PluginManager] Marketplace-only mode enabled; bundled modules are disabled")
-        else:
+        elif allow_bundled_scan:
             print(f"[PluginManager] No bundled modules folder at {scan_path}")
+        else:
+            print("[PluginManager] Client build: skipping bundled modules; only Marketplace ZMods are loaded")
 
         overlay_path = self._overlay_path()
         if overlay_path and os.path.isdir(overlay_path) and os.listdir(overlay_path):
             self._forget_overlay_imports()
             self._patch_overlay_package_paths()
             print("[PluginManager] Scanning marketplace overlay:", overlay_path)
-            self._scan_and_load(overlay_path, module_folder)
+            if lazy:
+                self._scan_and_register_lazy(overlay_path, module_folder)
+            else:
+                self._scan_and_load(overlay_path, module_folder)
             self._tag_untagged("marketplace")
 
         self._dedupe_tools()
         self._apply_installed_meta()
 
         print(f"[PluginManager] Loaded plugins: {len(self.tools)}")
+
+    def ensure_tool_loaded(self, tool_name: str) -> None:
+        """Import a lazy ZMod package so ``register()`` side effects run."""
+        name = (tool_name or "").strip()
+        if not name:
+            return
+        lazy_tools = [
+            t for t in self.tools if t.get("name") == name and t.get("_lazy")
+        ]
+        if not lazy_tools:
+            return
+        mod_name = str(lazy_tools[0].get("_lazy_module") or "").strip()
+        if not mod_name:
+            return
+        print(f"[PluginManager] Loading module for {name}: {mod_name}")
+        module = importlib.import_module(mod_name)
+        before = len(self.tools)
+        if hasattr(module, "register"):
+            module.register(self)
+            self._bind_loaded_module(module, before)
+        self.tools = [
+            t
+            for t in self.tools
+            if not (t.get("_lazy") and t.get("name") == name)
+        ]
+        self._dedupe_tools()
+        self._apply_installed_meta()
+
+    def _register_lazy_tool(self, meta: dict, module_name: str) -> None:
+        tool = dict(meta)
+        tool["_lazy_module"] = module_name
+        self.register(tool)
+        if self.tools:
+            self.tools[-1]["_lazy"] = True
+
+    def _scan_and_register_lazy(self, scan_path, dotted_prefix, depth=0, max_depth=None):
+        from pathlib import Path
+
+        from core.marketplace.discover import register_dict_from_path
+
+        for item in sorted(os.listdir(scan_path)):
+            if item == "__pycache__" or item.startswith("."):
+                continue
+
+            path = os.path.join(scan_path, item)
+
+            try:
+                if os.path.isdir(path):
+                    init_py = os.path.join(path, "__init__.py")
+                    if os.path.exists(init_py):
+                        module_name = f"{dotted_prefix}.{item}"
+                        meta = register_dict_from_path(Path(init_py))
+                        if meta:
+                            print("[PluginManager] Indexed package:", module_name)
+                            self._register_lazy_tool(meta, module_name)
+                        else:
+                            print(
+                                "[PluginManager] Non-literal register(); importing:",
+                                module_name,
+                            )
+                            module = importlib.import_module(module_name)
+                            if hasattr(module, "register"):
+                                before = len(self.tools)
+                                module.register(self)
+                                self._bind_loaded_module(module, before)
+                    elif max_depth is None or depth < max_depth:
+                        self._scan_and_register_lazy(
+                            path,
+                            f"{dotted_prefix}.{item}",
+                            depth=depth + 1,
+                            max_depth=max_depth,
+                        )
+                elif item.endswith(".py") and item != "__init__.py":
+                    src_path = Path(path)
+                    try:
+                        text = src_path.read_text(encoding="utf-8")
+                    except Exception:
+                        text = ""
+                    if "def register" not in text:
+                        continue
+                    meta = register_dict_from_path(src_path)
+                    module_name = f"{dotted_prefix}.{item[:-3]}"
+                    if meta:
+                        print("[PluginManager] Indexed file:", module_name)
+                        self._register_lazy_tool(meta, module_name)
+                    else:
+                        module = importlib.import_module(module_name)
+                        if hasattr(module, "register"):
+                            before = len(self.tools)
+                            module.register(self)
+                            self._bind_loaded_module(module, before)
+            except Exception as e:
+                print(f"[PluginManager] Failed indexing {item}: {e}")
 
     def reload(self):
         importlib.invalidate_caches()
@@ -130,9 +278,16 @@ class PluginManager:
             return
         try:
             modules = importlib.import_module("modules")
-        except Exception as e:
-            print(f"[PluginManager] Could not import modules namespace: {e}")
-            return
+        except Exception:
+            # A public Client may contain no bundled `modules/` package at all.
+            # Create a lightweight namespace package so an installed ZMod can
+            # still be imported from the Marketplace overlay.
+            import types
+
+            modules = types.ModuleType("modules")
+            modules.__path__ = []
+            modules.__package__ = "modules"
+            sys.modules["modules"] = modules
         paths = list(getattr(modules, "__path__", []))
         if overlay in paths:
             paths.remove(overlay)
@@ -203,21 +358,35 @@ class PluginManager:
             tool["_build"] = int(rec.get("build") or 0)
             tool["_origin"] = rec.get("origin") or tool.get("_origin")
             tool["_label"] = rec.get("label")
+            # Preserve Remote Hub opt-in metadata from marketplace manifests.
+            # This lets installed ZMods remain discoverable even when the
+            # registration metadata is not re-evaluated during an app reload.
+            remote = rec.get("remote")
+            if isinstance(remote, dict) and remote.get("enabled") and not isinstance(tool.get("remote"), dict):
+                tool["remote"] = dict(remote)
 
-    @staticmethod
-    def _init_defines_register(init_path):
-        """Return True only when a package __init__.py defines register(...)."""
-        try:
-            import ast
-            with open(init_path, encoding="utf-8") as fh:
-                tree = ast.parse(fh.read(), filename=init_path)
-        except Exception:
-            return False
+    def _bind_loaded_module(self, module, before_count: int):
+        """Remember the real import path of a just-registered ZMod.
 
-        for node in tree.body:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == "register":
-                return True
-        return False
+        Marketplace overlays can land at ``modules.Media.Media Player`` (spaces
+        included). Remote Hub factories must use that live name, not a path
+        baked into an older .zmod manifest.
+        """
+        import_name = getattr(module, "__name__", "") or ""
+        for tool in self.tools[before_count:]:
+            tool["_import_name"] = import_name
+            remote = tool.get("remote")
+            if not isinstance(remote, dict):
+                continue
+            factory = str(remote.get("server_factory") or "").strip()
+            attr = factory.partition(":")[2] if ":" in factory else factory
+            attr = attr.split(".")[-1].strip()
+            if not attr and hasattr(module, "create_remote_server"):
+                attr = "create_remote_server"
+            if attr and hasattr(module, attr):
+                remote["server_factory"] = f"{import_name}:{attr}"
+            elif not factory and hasattr(module, "create_remote_server"):
+                remote["server_factory"] = f"{import_name}:create_remote_server"
 
     def _scan_and_load(self, scan_path, dotted_prefix, depth=0, max_depth=None):
         """
@@ -247,25 +416,21 @@ class PluginManager:
 
             try:
                 if os.path.isdir(path):
-                    init_path = os.path.join(path, "__init__.py")
-
-                    if os.path.exists(init_path) and self._init_defines_register(init_path):
+                    if os.path.exists(os.path.join(path, "__init__.py")):
                         # ---------------- PACKAGE MODULE ----------------
-                        # A folder is a real module only when its __init__.py
-                        # defines register(...).  This is important because
-                        # category/group folders may also contain __init__.py.
                         module_name = f"{dotted_prefix}.{item}"
                         print("[PluginManager] Import package:", module_name)
 
                         module = importlib.import_module(module_name)
 
+                        # call register(manager)
                         if hasattr(module, "register"):
+                            before = len(self.tools)
                             module.register(self)
+                            self._bind_loaded_module(module, before)
 
                     elif max_depth is None or depth < max_depth:
                         # ---------------- CATEGORY FOLDER ----------------
-                        # Recurse through grouping folders, including folders
-                        # that have an __init__.py but do not register a tool.
                         print("[PluginManager] Scanning category folder:", item)
                         self._scan_and_load(
                             path,
@@ -275,7 +440,7 @@ class PluginManager:
                         )
 
                     else:
-                        print(f"[PluginManager] Skipping (category depth limit): {item}")
+                        print(f"[PluginManager] Skipping (no __init__.py, too deep): {item}")
 
                 # ---------------- SINGLE FILE MODULE ----------------
                 elif item.endswith(".py") and item != "__init__.py":
@@ -292,7 +457,9 @@ class PluginManager:
                     module = importlib.import_module(module_name)
 
                     if hasattr(module, "register"):
+                        before = len(self.tools)
                         module.register(self)
+                        self._bind_loaded_module(module, before)
 
             except Exception as e:
                 print(f"[PluginManager] Failed loading {item}: {e}")

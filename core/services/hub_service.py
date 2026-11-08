@@ -18,12 +18,52 @@ from pathlib import Path
 from core import paths
 
 HUB_HTML_PATH = paths.data_path("tailscale", "hub.html")
+_HUB_CONTEXT = {"manager": None, "hostname": ""}
+
+
+def bind_hub_context(manager=None, hostname=""):
+    """Let the landing-page server rebuild from the live ZMod registry."""
+    if manager is not None:
+        _HUB_CONTEXT["manager"] = manager
+    if hostname:
+        _HUB_CONTEXT["hostname"] = hostname
+
+
+def _live_from_manager():
+    manager = _HUB_CONTEXT.get("manager")
+    if manager is None:
+        return None
+    from core.services import remote_registry
+
+    services = remote_registry.get_remote_services(manager)
+    hostname = _HUB_CONTEXT.get("hostname") or "this-device"
+    serving = set()
+    try:
+        tailscale = manager.container.tailscale_service
+        extra = [item["https_port"] for item in services]
+        serving = tailscale.get_serving_ports(extra_ports=extra)
+        hostname = tailscale.get_status().get("hostname") or hostname
+    except Exception:
+        serving = set()
+    live = []
+    for item in services:
+        if not item.get("hub_card", True):
+            continue
+        live.append({
+            "service_id": item["service_id"],
+            "name": item["name"],
+            "icon": item["icon"],
+            "desc": item["desc"],
+            "https_port": item["https_port"],
+            "live": item["https_port"] in serving,
+        })
+    return hostname, live
 
 # (app_key, label, icon, blurb) — must match APP_HTTPS_PORTS in tailscale_service.py
 APPS = [
     ("vault", "Security Vault", "🔒", "Passwords + authenticator codes"),
     ("music", "Music Player", "🎵", "Stream your library"),
-    ("yt", "mediaDl", "⬇️", "Send a link, get a download"),
+    ("yt", "YouTube Downloader", "⬇️", "Send a link, get a download"),
     ("notes", "Notes", "📝", "Read and edit your notes"),
     ("games", "Gaming Hub", "🎮", "Launch a game on this PC"),
     ("gsm", "Game servers", "🖥", "Start / stop dedicated servers"),
@@ -31,6 +71,7 @@ APPS = [
     ("send", "Quick Send", "📤", "Send files to/from this PC"),
     ("arcade", "Arcade", "🕹️", "Browser games — Pong and more"),
     ("chat", "AI Chat", "🤖", "Talk to the same model / agent as the PC"),
+    ("stream", "Stream Service", "📺", "Wake & control this PC"),
 ]
 
 
@@ -56,7 +97,8 @@ def _time_ago(ts: float) -> str:
 
 
 def _inbox_html(live_apps) -> str:
-    if "send" not in set(live_apps or []):
+    live_ids = {item.get("service_id") if isinstance(item, dict) else item for item in (live_apps or [])}
+    if "quick_send" not in live_ids and "send" not in live_ids:
         return ""
     entries = _recent_quick_send(5)
     if not entries:
@@ -81,34 +123,59 @@ def _inbox_html(live_apps) -> str:
 
 
 def build_hub_html(hostname, live_apps):
-    """
-    hostname: this device's tailnet DNS name (e.g. "my-desktop.tailnet-name.ts.net")
-    live_apps: set/list of app_key strings currently reachable (from
-               TailscaleService.is_app_serving), so the page can show which
-               buttons will actually work right now instead of guessing.
-    """
+    """Build the phone-facing landing page from registered ZMod services."""
     from core.services.tailscale_service import APP_HTTPS_PORTS
 
-    live_apps = set(live_apps or [])
+    services = list(live_apps or [])
+    # Backwards-compatible support for callers that still pass the old
+    # ``["music", "yt"]`` shape.
+    if services and not isinstance(services[0], dict):
+        legacy = {key: (label, icon, blurb) for key, label, icon, blurb in APPS}
+        converted = []
+        for key in services:
+            if key not in legacy:
+                continue
+            label, icon, blurb = legacy[key]
+            converted.append({
+                "service_id": key,
+                "name": label,
+                "icon": icon,
+                "desc": blurb,
+                "https_port": APP_HTTPS_PORTS.get(key, 0),
+                "live": True,
+            })
+        services = converted
+
     cards = []
-    for key, label, icon, blurb in APPS:
-        port = APP_HTTPS_PORTS[key]
+    for item in services:
+        if item.get("hub_card") is False:
+            continue
+        key = str(item.get("service_id") or "")
+        label = str(item.get("name") or key)
+        icon = str(item.get("icon") or "📦")
+        blurb = str(item.get("desc") or "Remote service")
+        port = int(item.get("https_port") or APP_HTTPS_PORTS.get(key) or 0)
+        if not port:
+            continue
+        live = bool(item.get("live", True))
         url = f"https://{hostname}:{port}/"
-        live = key in live_apps
         status = (
             '<span class="dot on"></span>Live'
             if live else '<span class="dot off"></span>Off — start it from the app on your PC'
         )
         button = (
             f'<a class="card{"" if live else " disabled"}" href="{url}">'
-            f'<div class="icon">{icon}</div>'
-            f'<div class="info"><div class="label">{label}</div>'
-            f'<div class="blurb">{blurb}</div>'
+            f'<div class="icon">{html.escape(icon)}</div>'
+            f'<div class="info"><div class="label">{html.escape(label)}</div>'
+            f'<div class="blurb">{html.escape(blurb)}</div>'
             f'<div class="status">{status}</div></div>'
             f'</a>'
         )
         cards.append(button)
 
+    # Quick Send's inbox is a special landing-page convenience, but the
+    # service itself is still discovered through the normal ZMod registry.
+    inbox_live = [item.get("service_id") for item in services]
     return f"""<!doctype html>
 <html lang="en">
 <head>
@@ -130,14 +197,18 @@ def build_hub_html(hostname, live_apps):
   h1 {{ font-size:22px; margin:0 0 4px; }}
   .sub {{ color:var(--muted); font-size:13px; margin-bottom:22px; }}
   .card {{
-    display:flex; align-items:center; gap:14px; background:var(--panel);
-    border-radius:14px; padding:16px; margin-bottom:12px; text-decoration:none;
-    color:var(--text); border:1px solid #22283a;
+    display:flex; align-items:center; gap:14px;
+    text-decoration:none; color:inherit; background:var(--card);
+    border:1px solid #242a3a; border-radius:14px; padding:14px;
+    margin-bottom:10px; transition:transform .12s, border-color .12s;
   }}
-  .card.disabled {{ opacity:0.45; pointer-events:none; }}
-  .icon {{ font-size:28px; }}
-  .label {{ font-weight:700; font-size:16px; }}
-  .blurb {{ color:var(--muted); font-size:13px; margin-top:2px; }}
+  .card:hover {{ border-color:#3a4258; transform:translateY(-1px); }}
+  .card.disabled {{ opacity:.58; pointer-events:none; }}
+  .icon {{ width:42px; height:42px; display:grid; place-items:center;
+    background:var(--panel); border-radius:11px; font-size:21px; flex-shrink:0; }}
+  .info {{ min-width:0; flex:1; }}
+  .label {{ font-size:15px; font-weight:700; }}
+  .blurb {{ color:var(--muted); font-size:12px; margin-top:3px; }}
   .status {{ font-size:12px; margin-top:6px; display:flex; align-items:center; color:var(--muted); }}
   .dot {{ width:8px; height:8px; border-radius:50%; display:inline-block; margin-right:6px; }}
   .dot.on {{ background:var(--success); }}
@@ -161,10 +232,10 @@ def build_hub_html(hostname, live_apps):
 <body>
 <div class="wrap">
   <h1>Remote Hub</h1>
-  <div class="sub">Reachable only from devices on your own Tailscale network.</div>
-  {_inbox_html(live_apps)}
+  <div class="sub">Installed ZMods that opted into Remote Hub are shown below. Access is through your Tailscale network.</div>
+  {_inbox_html(inbox_live)}
   {''.join(cards)}
-  <div class="foot">Refresh this page after starting an app on your PC.</div>
+  <div class="foot">Uninstalling a Remote Hub-enabled ZMod removes it from this list after the app reloads its ZMod registry.</div>
 </div>
 </body>
 </html>
@@ -172,10 +243,17 @@ def build_hub_html(hostname, live_apps):
 
 
 def write_hub_html(hostname, live_apps):
-    html = build_hub_html(hostname, live_apps)
-    with open(HUB_HTML_PATH, "w", encoding="utf-8") as f:
-        f.write(html)
-    return HUB_HTML_PATH
+    """Build and persist the Remote Hub landing page.
+
+    Kept as a separate function because the controller starts the local HTTP
+    server from the generated HTML path.  This is also the compatibility API
+    used by older Remote Hub controller builds.
+    """
+    html_text = build_hub_html(hostname, live_apps)
+    path = Path(HUB_HTML_PATH)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(html_text, encoding="utf-8")
+    return str(path)
 
 
 # Local loopback HTTP server for the Hub landing page. Tailscale proxies to
@@ -202,7 +280,12 @@ class _HubHandler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
         try:
-            body = Path(HUB_HTML_PATH).read_bytes()
+            built = _live_from_manager()
+            if built is not None:
+                hostname, live_apps = built
+                body = build_hub_html(hostname, live_apps).encode("utf-8")
+            else:
+                body = Path(HUB_HTML_PATH).read_bytes()
         except OSError:
             body = b"<h1>Remote Hub is not ready</h1>"
             self.send_response(503)
@@ -211,6 +294,11 @@ class _HubHandler(BaseHTTPRequestHandler):
             self.end_headers()
             self.wfile.write(body)
             return
+        except Exception:
+            try:
+                body = Path(HUB_HTML_PATH).read_bytes()
+            except OSError:
+                body = b"<h1>Remote Hub is not ready</h1>"
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Cache-Control", "no-store")

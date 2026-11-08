@@ -4,19 +4,56 @@ from pages.catalog_theme import resolve_catalog_theme
 
 
 def bundle_from_settings(settings):
-    return resolve_catalog_theme(settings.get("catalog_theme") if settings else None)
+    return resolve_catalog_theme(
+        settings.get("catalog_theme") if settings else None,
+        settings=settings,
+    )
+
+
+def _surface_bg(solid: str, gradient_enabled: bool, c0: str, c1: str) -> str:
+    if gradient_enabled and c0 and c1:
+        return (
+            f"background: qlineargradient(x1:0, y1:0, x2:0, y2:1, "
+            f"stop:0 {c0}, stop:1 {c1});"
+        )
+    return f"background-color: {solid};"
 
 
 def qss_for_bundle(bundle) -> str:
     t = bundle.t
     on = bundle.on_accent
+    accent_glow = getattr(t, "ACCENT_GLOW", t.ACCENT)
+    app = getattr(bundle, "appearance", None) or {}
+    font_size = int(app.get("font_size") or 13)
+    root_bg = _surface_bg(
+        t.BG,
+        bool(app.get("gradient_enabled")),
+        str(app.get("gradient_start") or t.BG),
+        str(app.get("gradient_end") or t.PANEL),
+    )
+    panel_bg = _surface_bg(
+        t.PANEL,
+        bool(app.get("panel_gradient_enabled")),
+        t.PANEL,
+        str(app.get("panel_gradient_end") or t.PANEL_2),
+    )
     return f"""
     QMainWindow, QWidget#Central, QWidget#CatalogRoot, QWidget#SettingsRoot,
     QWidget#NowRoot, QWidget#MarketplaceRoot, QWidget#ToolHost, QWidget#QtToolHost, QWidget#ModuleShell,
+    QWidget#ZModLoadingRoot,
     QScrollArea, QScrollArea > QWidget > QWidget {{
-        background-color: {t.BG};
+        {root_bg}
         color: {t.TEXT};
-        font-family: "Segoe UI";
+        font-family: "{t.FONT_FAMILY}";
+        font-size: {font_size}px;
+    }}
+    QFrame#LoadingCard {{
+        {panel_bg}
+        color: {t.TEXT};
+        font-family: "{t.FONT_FAMILY}";
+        font-size: {font_size}px;
+        border: 1px solid {t.BORDER};
+        border-radius: 20px;
     }}
     QLabel {{
         color: {t.TEXT};
@@ -130,12 +167,24 @@ def qss_for_bundle(bundle) -> str:
         font-weight: 700;
         color: {t.MUTED};
     }}
+    QPushButton#GearBtn {{
+        min-width: 36px;
+        max-width: 36px;
+        min-height: 36px;
+        max-height: 36px;
+        padding: 0;
+        border-radius: 10px;
+    }}
+    QPushButton#GearBtn:hover {{
+        background-color: {t.PANEL_HOVER};
+        border: 1px solid {t.ACCENT};
+    }}
     QPushButton#HideBtn:hover {{
         background-color: {t.DANGER_BG};
         color: {t.DANGER};
     }}
     QFrame#Card {{
-        background-color: {t.PANEL};
+        {panel_bg}
         border: 1px solid {t.BORDER};
         border-radius: 14px;
     }}
@@ -143,7 +192,7 @@ def qss_for_bundle(bundle) -> str:
         border: 1px solid {t.ACCENT};
     }}
     QFrame#Panel {{
-        background-color: {t.PANEL};
+        {panel_bg}
         border: 1px solid {t.BORDER};
         border-radius: 14px;
     }}
@@ -230,6 +279,28 @@ def qss_for_bundle(bundle) -> str:
         background: {t.ACCENT};
         color: {on};
     }}
+    QTreeWidget {{
+        background-color: {t.PANEL};
+        color: {t.TEXT};
+        border: 1px solid {t.BORDER};
+        border-radius: 8px;
+        outline: none;
+        alternate-background-color: {t.PANEL_2};
+    }}
+    QTreeWidget::item {{
+        padding: 2px 4px;
+    }}
+    QTreeWidget::item:selected {{
+        background: {t.ACCENT};
+        color: {on};
+    }}
+    QHeaderView::section {{
+        background-color: {t.PANEL_2};
+        color: {t.MUTED};
+        border: none;
+        border-bottom: 1px solid {t.BORDER};
+        padding: 4px 8px;
+    }}
     QProgressBar {{
         background: {t.BORDER};
         border: none;
@@ -240,5 +311,21 @@ def qss_for_bundle(bundle) -> str:
     QProgressBar::chunk {{
         background: {t.ACCENT};
         border-radius: 2px;
+    }}
+    QLabel#LoadingTitle {{
+        font-size: 18px;
+        font-weight: 700;
+        color: {t.TEXT};
+    }}
+    QProgressBar#LoadingBar {{
+        background: {t.PANEL_2};
+        border: 1px solid {t.BORDER};
+        border-radius: 4px;
+        max-height: 6px;
+    }}
+    QProgressBar#LoadingBar::chunk {{
+        background: qlineargradient(x1:0, y1:0, x2:1, y2:0,
+            stop:0 {t.ACCENT}, stop:0.5 {accent_glow}, stop:1 {t.ACCENT});
+        border-radius: 3px;
     }}
     """

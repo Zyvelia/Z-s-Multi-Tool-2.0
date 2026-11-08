@@ -261,6 +261,7 @@ class _Handler(BaseHTTPRequestHandler):
                 "password": e.get("password", ""),
                 "category": e.get("category", ""),
                 "favorite": e.get("favorite", False),
+                "totp_link_id": e.get("totp_link_id", ""),
             }
             for e in entries
         ]
@@ -309,6 +310,7 @@ class VaultWebServer:
         except OSError as e:
             return False, f"Couldn't bind to port {port}: {e}"
 
+        httpd.capability = "vault"
         httpd.app_services = self.services
         thread = threading.Thread(target=httpd.serve_forever, daemon=True)
         thread.start()

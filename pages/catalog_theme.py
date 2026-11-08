@@ -18,6 +18,7 @@ class CatalogThemeBundle:
     scroll_track: str
     scroll_thumb: str
     scroll_thumb_hover: str
+    appearance: dict
 
 
 def _bundle(
@@ -28,6 +29,7 @@ def _bundle(
     scroll_track: str,
     scroll_thumb: str,
     scroll_thumb_hover: str,
+    appearance: dict | None = None,
     **colors,
 ) -> CatalogThemeBundle:
     return CatalogThemeBundle(
@@ -39,6 +41,7 @@ def _bundle(
         scroll_track=scroll_track,
         scroll_thumb=scroll_thumb,
         scroll_thumb_hover=scroll_thumb_hover,
+        appearance=dict(appearance or {}),
     )
 
 
@@ -187,14 +190,51 @@ _PRESETS["classic"] = _bundle(
 )
 
 
-def list_catalog_themes() -> list[CatalogThemeBundle]:
+def list_catalog_themes(settings=None, module_id: str | None = None) -> list[CatalogThemeBundle]:
     """Stable display order for Settings and previews."""
     order = ("neon", "soft_neon", "violet", "classic")
-    return [_PRESETS[k] for k in order if k in _PRESETS]
+    out = [_PRESETS[k] for k in order if k in _PRESETS]
+    if settings is not None:
+        try:
+            from core.theme_studio import get_custom_from_settings, build_custom_bundle
+
+            record = get_custom_from_settings(settings, module_id=module_id)
+            if record:
+                bundle = build_custom_bundle(record)
+                if module_id:
+                    bundle = CatalogThemeBundle(
+                        id=bundle.id,
+                        name=bundle.name,
+                        description=f"Colors for {module_id} only",
+                        t=bundle.t,
+                        on_accent=bundle.on_accent,
+                        scroll_track=bundle.scroll_track,
+                        scroll_thumb=bundle.scroll_thumb,
+                        scroll_thumb_hover=bundle.scroll_thumb_hover,
+                        appearance=bundle.appearance,
+                    )
+                out.append(bundle)
+        except Exception:
+            pass
+    return out
 
 
-def resolve_catalog_theme(theme_id: str | None = None) -> CatalogThemeBundle:
+def resolve_catalog_theme(
+    theme_id: str | None = None,
+    settings=None,
+    module_id: str | None = None,
+) -> CatalogThemeBundle:
     tid = (theme_id or DEFAULT_CATALOG_THEME).strip()
+    if tid == "custom" and settings is not None:
+        try:
+            from core.theme_studio import get_custom_from_settings, build_custom_bundle
+
+            record = get_custom_from_settings(settings, module_id=module_id)
+            if record:
+                return build_custom_bundle(record)
+        except Exception:
+            pass
+        tid = DEFAULT_CATALOG_THEME
     if tid not in _PRESETS:
         tid = DEFAULT_CATALOG_THEME
     return _PRESETS[tid]

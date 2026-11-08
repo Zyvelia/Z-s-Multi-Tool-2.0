@@ -38,7 +38,7 @@ DEFAULT_CONFIG = {
 # Each app gets its own fixed HTTPS port on this device's tailnet address,
 # instead of all three fighting over the single default (443) address via
 # `tailscale serve --bg http://127.0.0.1:<port>`. This is what lets Music
-# Player, Security Vault, and mediaDl all be reachable at the
+# Player, Security Vault, and YouTube Downloader all be reachable at the
 # same time — see enable_app_serve() below. The default port 443 is left
 # free for the Remote Hub's landing page (see hub_service.py), which is
 # what your phone actually opens first and links out from.
@@ -46,6 +46,7 @@ APP_HTTPS_PORTS = {
     "vault": 8443,
     "music": 8444,
     "yt": 8445,
+    "media_downloader": 8445,
     "games": 8446,
     "soundboard": 8447,
     "notes": 8448,
@@ -55,7 +56,11 @@ APP_HTTPS_PORTS = {
     "messages": 8452,
     "gsm": 8453,
     "chat": 8454,
+    "ai_chat": 8454,
     "trust": 8455,
+    "mobile_registry": 8456,
+    "stream": 8457,
+    "wol_relay": 8458,
 }
 HUB_HTTPS_PORT = 443
 
@@ -78,6 +83,7 @@ class TailscaleService:
         self._status_cache_at = 0.0
         self._serve_cache = set()
         self._serve_cache_at = 0.0
+        self._serve_known = set()
 
     # =====================================================
     # CONFIG
@@ -375,18 +381,16 @@ class TailscaleService:
         self._serve_cache_at = 0.0
         return result
 
-    def enable_app_serve(self, app_key, local_port):
+    def enable_app_serve(self, app_key, local_port, https_port=None):
+        """Expose a local module server through Tailscale HTTPS.
+
+        Built-in services keep using ``APP_HTTPS_PORTS``.  ZMods may provide
+        their own stable ``https_port`` in their Remote Hub registration, so
+        Remote Hub never needs a hard-coded import or a hard-coded module list.
         """
-        Exposes http://127.0.0.1:<local_port> as
-        https://<this-device>.<tailnet>:<app's own fixed port>/ — each
-        app (see APP_HTTPS_PORTS) gets its own address, so turning one
-        on never takes over another's. Same long timeout as the old
-        enable_serve() for the same reason: first-run cert provisioning
-        can take a while.
-        """
-        https_port = APP_HTTPS_PORTS.get(app_key)
+        https_port = int(https_port or APP_HTTPS_PORTS.get(app_key) or 0)
         if not https_port:
-            return False, f"Unknown app '{app_key}'."
+            return False, f"No HTTPS port registered for '{app_key}'."
         if not self._local_port_open(local_port):
             return False, (
                 f"{app_key} is not listening on 127.0.0.1:{local_port}. "
@@ -399,19 +403,25 @@ class TailscaleService:
         self._serve_cache_at = 0.0
         return result
 
-    def disable_app_serve(self, app_key):
-        https_port = APP_HTTPS_PORTS.get(app_key)
+    def disable_app_serve(self, app_key, https_port=None):
+        https_port = int(https_port or APP_HTTPS_PORTS.get(app_key) or 0)
         if not https_port:
-            return False, f"Unknown app '{app_key}'."
+            return False, f"No HTTPS port registered for '{app_key}'."
         result = self._run(["serve", "--yes", f"--https={https_port}", "off"], timeout=10)
         self._serve_cache_at = 0.0
         return result
 
 
-    def get_serving_ports(self, force=False):
+    def get_serving_ports(self, force=False, extra_ports=None):
         """Return configured Serve HTTPS ports with a short shared cache."""
+        extra = {int(p) for p in (extra_ports or []) if p}
+        known = set(APP_HTTPS_PORTS.values()) | {HUB_HTTPS_PORT} | extra
         now = time.monotonic()
-        if not force and now - self._serve_cache_at < STATUS_CACHE_SECONDS:
+        if (
+            not force
+            and now - self._serve_cache_at < STATUS_CACHE_SECONDS
+            and known <= self._serve_known
+        ):
             return set(self._serve_cache)
 
         ports = set()
@@ -419,7 +429,6 @@ class TailscaleService:
         if ok and out:
             try:
                 data = json.loads(out)
-                known = set(APP_HTTPS_PORTS.values()) | {HUB_HTTPS_PORT}
                 text = json.dumps(data)
                 for match in re.findall(r":(\d{2,5})(?:/|\b)", text):
                     port = int(match)
@@ -440,6 +449,7 @@ class TailscaleService:
                 ports = set()
 
         self._serve_cache = ports
+        self._serve_known = known
         self._serve_cache_at = time.monotonic()
         return set(ports)
 

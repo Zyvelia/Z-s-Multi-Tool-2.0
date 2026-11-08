@@ -61,6 +61,7 @@ class QtApp:
         self.plugin_manager = PluginManager()
         self.plugin_manager.app = self.host
         self.plugin_manager.load_plugins()
+        self._start_save_folder_watcher()
 
         self.page_manager = PageBridge(self.host, None, self.plugin_manager, settings)
         self.host.page_manager = self.page_manager
@@ -97,12 +98,35 @@ class QtApp:
         self.page_manager.show_page("catalog")
         self.window.show()
 
+        try:
+            from core.qt.music_preload import schedule_default_preloads
+
+            schedule_default_preloads(self.page_manager)
+        except Exception as exc:
+            print(f"[module_preload] schedule skipped: {exc}")
+
+        try:
+            from modules.Network.stream_service.autostart import schedule_auto_start
+
+            schedule_auto_start(self.page_manager, self.tailscale_service)
+        except Exception as exc:
+            print(f"[Stream Service] auto-start skipped: {exc}")
+
+    def _start_save_folder_watcher(self):
+        try:
+            import importlib
+
+            mod = importlib.import_module("modules.Files.Save Editor.save_watcher")
+            mod.ensure_background()
+        except Exception as exc:
+            print(f"[SaveWatcher] not started: {exc}")
+
     def _attach_services(self, host):
         host.crypto_service = CryptoService()
         host.auth_service = AuthService()
         host.hardware_key_service = HardwareKeyService(host.auth_service)
         host.alert_service = AlertService()
-        host.discord_service = DiscordService()
+        host.discord_service = DiscordService(self.settings)
         host.discord_service.connect()
         host.vault_service = VaultService(host.crypto_service)
         host.totp_service = TotpService(host.crypto_service)
@@ -263,5 +287,8 @@ class QtApp:
 
 
 def run(settings):
+    from core.services.debug_bundle import install_exception_hook
+
+    install_exception_hook()
     app = QtApp(settings)
     return app.exec()

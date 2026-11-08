@@ -120,11 +120,12 @@ class TailscalePanel(QWidget):
 class AppServePanel(QWidget):
     """Start/stop a local web server and map it onto the tailnet."""
 
-    def __init__(self, parent, *, tailscale, get_server, app_key, default_port, title, hint):
+    def __init__(self, parent, *, tailscale, get_server, app_key, default_port, title, hint, https_port=None):
         super().__init__(parent)
         self.tailscale = tailscale
         self.get_server = get_server
         self.app_key = app_key
+        self.https_port = https_port
         self.default_port = default_port
         self._serve_signals = _AsyncSignals()
         self._serve_signals.result.connect(self._after_start)
@@ -220,7 +221,9 @@ class AppServePanel(QWidget):
 
             ok, msg = server.start(port)
             if ok:
-                ok2, msg2 = self.tailscale.enable_app_serve(self.app_key, port)
+                ok2, msg2 = self.tailscale.enable_app_serve(
+                    self.app_key, port, https_port=getattr(self, "https_port", None)
+                )
                 if not ok2:
                     # Don't leave a local HTTP server running if its tailnet
                     # endpoint could not be configured.
@@ -240,7 +243,7 @@ class AppServePanel(QWidget):
             QMessageBox.warning(self, "Couldn't start remote access", str(msg))
 
     def _stop(self):
-        self.tailscale.disable_app_serve(self.app_key)
+        self.tailscale.disable_app_serve(self.app_key, https_port=getattr(self, "https_port", None))
         self.get_server().stop()
 
 
@@ -261,6 +264,7 @@ class VaultRemoteSettings(QWidget):
             tailscale=self.tailscale,
             get_server=lambda: self.web_server,
             app_key="vault",
+            https_port=8443,
             default_port=8765,
             title="Remote access (view on phone)",
             hint=(
@@ -413,6 +417,7 @@ class MusicRemoteSettings(QWidget):
             tailscale=self.tailscale,
             get_server=self._server,
             app_key="music",
+            https_port=8444,
             default_port=8766,
             title="Remote access (listen on phone)",
             hint=(
@@ -436,16 +441,9 @@ class MusicRemoteSettings(QWidget):
         self._refresh()
 
     def _server(self):
-        web = getattr(self.manager, "music_web_server", None)
-        if web is None:
-            import importlib
-            web_mod = importlib.import_module("modules.Media.Media Player.web_server")
-            web = web_mod.MusicWebServer(
-                library=getattr(self.manager, "music_db", None),
-                engine=getattr(self.manager, "music_engine", None),
-            )
-            self.manager.music_web_server = web
-        return web
+        import importlib
+        factory_mod = importlib.import_module("modules.Media.Media Player")
+        return factory_mod.create_remote_server(manager=self.manager)
 
     def _autostart(self, on):
         if self.db is not None:
@@ -482,7 +480,7 @@ def ensure_manager_server(manager, attr: str, factory):
 class SimpleRemoteSettings(QWidget):
     """Tailscale + app-serve block for modules that only need remote access."""
 
-    def __init__(self, parent, manager, *, get_server, app_key, default_port, title, hint):
+    def __init__(self, parent, manager, *, get_server, app_key, default_port, title, hint, https_port=None):
         super().__init__(parent)
         self.manager = manager
         self._signals = _AsyncSignals()
@@ -497,6 +495,7 @@ class SimpleRemoteSettings(QWidget):
             tailscale=self.tailscale,
             get_server=get_server,
             app_key=app_key,
+            https_port=https_port,
             default_port=default_port,
             title=title,
             hint=hint,

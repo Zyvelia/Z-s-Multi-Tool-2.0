@@ -10,12 +10,16 @@ from pages.catalog_theme import (
 DEFAULT_MODULE_THEME = DEFAULT_CATALOG_THEME
 
 
-def list_module_themes():
-    return list_catalog_themes()
+def list_module_themes(settings=None, module_id: str | None = None):
+    return list_catalog_themes(settings, module_id=module_id)
 
 
-def resolve_module_theme(theme_id: str | None = None) -> CatalogThemeBundle:
-    return resolve_catalog_theme(theme_id)
+def resolve_module_theme(
+    theme_id: str | None = None,
+    settings=None,
+    module_id: str | None = None,
+) -> CatalogThemeBundle:
+    return resolve_catalog_theme(theme_id, settings=settings, module_id=module_id)
 
 
 def get_saved_module_theme(settings, module_id: str) -> str:

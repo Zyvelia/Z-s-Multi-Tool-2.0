@@ -167,14 +167,16 @@ class TotpService:
             raise ValueError("That doesn't look like a valid authenticator secret.")
 
         data = self._load()
+        entry_id = str(uuid.uuid4())
         data.append({
-            "id": str(uuid.uuid4()),
+            "id": entry_id,
             "name": name.strip() or "Account",
             "issuer": issuer.strip(),
             "secret": self.crypto.encrypt(secret),
             "created": datetime.now().isoformat(),
         })
         self._save(data)
+        return entry_id
 
     # ---------------- DELETE / RECOVER ----------------
 

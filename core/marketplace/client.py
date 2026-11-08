@@ -3,13 +3,23 @@ from __future__ import annotations
 import json
 import shutil
 import urllib.request
+import zipfile
 from datetime import datetime, timezone
 from pathlib import Path
 
 from packaging import version as _version
 
-from core.marketplace import dirs, discover, index as indexmod, package, versions
+from core.marketplace import dirs, discover, index as indexmod, package, publisher, versions
+from core.marketplace.dev_loader import is_developer_build
 from core.updater import APP_VERSION
+
+
+def _publisher_label(publisher: str) -> str:
+    key = (publisher or "").strip().lower()
+    return {
+        "official": "Official",
+        "community": "Community",
+    }.get(key, publisher or "")
 
 
 def _now() -> str:
@@ -50,7 +60,6 @@ class MarketplaceClient:
     def __init__(self, settings=None):
         self.settings = settings
         self.last_error = ""
-
     def catalog_url(self) -> str:
         url = ""
         if self.settings is not None:
@@ -59,9 +68,8 @@ class MarketplaceClient:
 
     def refresh_index(self) -> dict:
         self.last_error = ""
-        # Always start with a valid local index so an unavailable
-        # marketplace cannot crash the Marketplace page.
-        local = indexmod.empty_index()
+        publisher.seed_listings_from_bundled()
+        local = indexmod.load_json(dirs.publisher_index_path())
         remote_url = self.catalog_url()
         if not remote_url:
             return local
@@ -92,12 +100,14 @@ class MarketplaceClient:
         return sorted(builds)
 
     def rows(self, plugin_tools: list[dict] | None = None) -> list[dict]:
+        from core.marketplace.deps_runtime import marketplace_row_fields, pip_meta_from_tool
+
         index = self.refresh_index()
         installed = load_installed()
         plugins = {dirs.slug(t.get("name") or ""): t for t in (plugin_tools or [])}
         bundled = {t["id"]: t for t in discover.list_bundled_tools()}
         rows = []
-        for listing in index.get("modules") or []:
+        for listing in indexmod.listings_with_bundled_tools(index):
             mid = listing.get("id")
             if not mid:
                 continue
@@ -114,24 +124,42 @@ class MarketplaceClient:
                 origin = "bundled"
             else:
                 origin = "none"
-            if latest_build == 0 and origin in ("bundled", "marketplace"):
+            if latest_build == 0 and origin == "bundled":
                 status = "included"
+            elif latest_build == 0 and origin == "none":
+                # Catalog stub (e.g. included_with_app) with no .zmod — client builds
+                # do not ship modules/; nothing to install until a build is published.
+                status = "unpublished"
             elif origin == "none" and latest_build > 0:
                 status = "new"
             elif versions.is_newer(latest_build, installed_build if overlay else 0):
                 status = "update"
             elif overlay:
                 status = "installed"
-            else:
+            elif origin == "bundled":
                 status = "included"
-            rows.append({
+            else:
+                status = "new"
+            pip_meta = pip_meta_from_tool(plugin or source or {})
+            if rec:
+                pip_meta = {
+                    **pip_meta,
+                    **pip_meta_from_tool({
+                        "python_dependencies": rec.get("python_dependencies"),
+                        "python_dependency_urls": rec.get("python_dependency_urls"),
+                    }),
+                }
+            pub_tier = str(listing.get("publisher") or "official").strip().lower()
+            row_base = {
                 "id": mid,
                 "name": listing.get("name") or (plugin or {}).get("name") or mid,
                 "category": listing.get("category") or "Utilities",
                 "desc": listing.get("desc") or "",
                 "icon": listing.get("icon") or "📦",
                 "publisher": listing.get("publisher") or "official",
-                "author": listing.get("author") or (latest or {}).get("author") or listing.get("publisher") or "official",
+                "publisher_id": str(listing.get("publisher_id") or "").strip(),
+                "publisher_display": listing.get("publisher_display") or "",
+                "publisher_trust_label": _publisher_label(pub_tier),
                 "latest_build": latest_build,
                 "latest_label": (latest or {}).get("label") or (
                     versions.label_for(latest_build) if latest_build else "Included with the app"
@@ -148,9 +176,12 @@ class MarketplaceClient:
                 ),
                 "can_uninstall": overlay,
                 "can_rollback": overlay and any(b < installed_build for b in self.history_builds(mid)),
+                "can_publish": is_developer_build() and mid in bundled,
                 "included": origin == "bundled" and not overlay,
                 "min_app_version": listing.get("min_app_version") or (latest or {}).get("min_app_version"),
-            })
+            }
+            row_base.update(marketplace_row_fields(pip_meta))
+            rows.append(row_base)
         rows.sort(key=lambda r: ((r.get("category") or ""), (r.get("name") or "")))
         return rows
 
@@ -172,7 +203,7 @@ class MarketplaceClient:
         return index, listing, release
 
     def _download(self, index_url: str, release: dict, dest: Path) -> Path:
-        url = indexmod.resolve_package_url(index_url, release)
+        url = indexmod.resolve_package_url(index_url or str(dirs.publisher_index_path()), release)
         if not url:
             raise FileNotFoundError("Listing has no package file.")
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -186,7 +217,13 @@ class MarketplaceClient:
             return dest
         raise FileNotFoundError(f"Package file not found: {url}")
 
-    def install(self, module_id: str, build: int | None = None, *, allow_downgrade: bool = False) -> dict:
+    def install(
+        self,
+        module_id: str,
+        build: int | None = None,
+        *,
+        allow_downgrade: bool = False,
+    ) -> dict:
         module_id = dirs.slug(module_id)
         index, listing, release = self._resolve_release(module_id, build)
         candidate = int(release.get("build") or 0)
@@ -204,9 +241,13 @@ class MarketplaceClient:
                 f"(this app is {APP_VERSION})."
             )
         dest = dirs.root() / "downloads" / f"{module_id}-build-{candidate}.zmod"
-        index_url = self.catalog_url()
+        index_url = self.catalog_url() or str(dirs.publisher_index_path())
         self._download(index_url, release, dest)
-        manifest = package.unpack(dest, dirs.overlay_modules(), expected_sha=release.get("sha256"))
+        manifest = package.unpack(
+            dest,
+            dirs.overlay_modules(),
+            expected_sha=release.get("sha256"),
+        )
         history = dirs.history_dir(module_id) / f"build-{candidate}.zmod"
         if dest.resolve() != history.resolve():
             shutil.copy2(dest, history)
@@ -221,6 +262,13 @@ class MarketplaceClient:
             "sha256": release.get("sha256") or package.sha256_file(dest),
             "installed_at": _now(),
             "publisher": listing.get("publisher") or "official",
+            "publisher_id": manifest.get("publisher_id") or listing.get("publisher_id"),
+            "publisher_display": manifest.get("publisher_display") or listing.get("publisher_display"),
+            "remote": manifest.get("remote") if isinstance(manifest.get("remote"), dict) else {},
+            "python_dependencies": dict(manifest.get("python_dependencies") or {}),
+            "python_dependency_urls": list(manifest.get("python_dependency_urls") or []),
+            "installed_py_packages": list(manifest.get("installed_py_packages") or []),
+            "native_pending_restart": bool(manifest.get("native_pending_restart")),
         }
         save_installed(records)
         return records[module_id]
@@ -235,7 +283,74 @@ class MarketplaceClient:
                 results.append(self.install(row["id"]))
         return results
 
-    def uninstall(self, module_id: str) -> dict:
+    def _deps_from_saved_zmod(self, module_id: str) -> dict:
+        """Best-effort manifest read for installs predating dependency tracking."""
+        candidates: list[Path] = []
+        hist = dirs.history_dir(module_id)
+        if hist.is_dir():
+            candidates.extend(sorted(hist.glob("build-*.zmod")))
+        downloads = dirs.root() / "downloads"
+        if downloads.is_dir():
+            candidates.extend(sorted(downloads.glob(f"{module_id}-build-*.zmod")))
+        for path in reversed(candidates):
+            try:
+                with zipfile.ZipFile(path, "r") as zf:
+                    manifest = json.loads(zf.read("manifest.json").decode("utf-8"))
+                return {
+                    "python_dependencies": dict(manifest.get("python_dependencies") or {}),
+                    "installed_py_packages": list(manifest.get("installed_py_packages") or []),
+                }
+            except Exception:
+                continue
+        return {}
+
+    def _purge_zmod_artifacts(self, module_id: str) -> list[str]:
+        """Delete downloaded .zmod archives and rollback history for this module."""
+        removed: list[str] = []
+        downloads = dirs.root() / "downloads"
+        if downloads.is_dir():
+            for path in sorted(downloads.glob(f"{module_id}-build-*.zmod")):
+                try:
+                    path.unlink()
+                    removed.append(str(path))
+                except OSError as exc:
+                    print(f"[Marketplace] Could not delete {path}: {exc}")
+        history = dirs.root() / "history" / module_id
+        if history.is_dir():
+            try:
+                shutil.rmtree(history)
+                removed.append(str(history))
+            except OSError as exc:
+                print(f"[Marketplace] Could not delete {history}: {exc}")
+        return removed
+
+    def uninstall_many(
+        self,
+        module_ids: list[str],
+        *,
+        delete_packages: bool = False,
+        prune_dependencies: bool = False,
+    ) -> list[dict]:
+        results = []
+        for module_id in module_ids:
+            results.append(
+                self.uninstall(
+                    module_id,
+                    delete_packages=delete_packages,
+                    prune_dependencies=prune_dependencies,
+                )
+            )
+        return results
+
+    def uninstall(
+        self,
+        module_id: str,
+        *,
+        delete_packages: bool = False,
+        prune_dependencies: bool = False,
+    ) -> dict:
+        from core.marketplace import pydeps
+
         module_id = dirs.slug(module_id)
         rec = self.installed_record(module_id)
         if rec is None:
@@ -245,13 +360,23 @@ class MarketplaceClient:
             target = dirs.overlay_modules().joinpath(*rel.split("/"))
             if target.exists():
                 shutil.rmtree(target)
+        removed_packages = self._purge_zmod_artifacts(module_id) if delete_packages else []
         records = load_installed()
+        pruned_dependencies: list[str] = []
+        if prune_dependencies:
+            dep_rec = dict(rec)
+            if not pydeps.dependency_names_from_record(dep_rec):
+                dep_rec.update(self._deps_from_saved_zmod(module_id))
+            peers = {k: v for k, v in records.items() if k != module_id}
+            pruned_dependencies = pydeps.prune_exclusive_to_module(dep_rec, peers)
         records.pop(module_id, None)
         save_installed(records)
         return {
             "id": module_id,
             "name": rec.get("name"),
             "relpath": rel,
+            "removed_packages": removed_packages,
+            "pruned_dependencies": pruned_dependencies,
             "fell_back_to_bundled": any(t["id"] == module_id for t in discover.list_bundled_tools()),
         }
 
@@ -282,7 +407,100 @@ class MarketplaceClient:
                 "sha256": package.sha256_file(saved),
                 "installed_at": _now(),
                 "publisher": "official",
+                "python_dependencies": dict(manifest.get("python_dependencies") or {}),
+                "installed_py_packages": list(manifest.get("installed_py_packages") or []),
             }
             save_installed(records)
             return records[module_id]
 
+    def publish(self, module_id: str) -> dict:
+        """Publish a bundled module.
+
+        In a Developer Build the full developer.publisher is used so that
+        Python dependency wheels, native asset packs, and dep-scanning are
+        all active.  In a Public Build the lightweight core publisher is used
+        (no external pip calls, no wheel bundling).
+        """
+        from core.marketplace.dev_loader import is_developer_build, load_publisher_from_disk
+
+        increment = True
+        if self.settings is not None:
+            increment = bool(self.settings.get("marketplace_publish_increment_build", True))
+
+        def _publish_with(mod):
+            try:
+                return mod.publish_by_id(module_id, increment_build=increment)
+            except TypeError:
+                return mod.publish_by_id(module_id)
+
+        if is_developer_build():
+            # The project copy wins so a publisher edit applies without a new exe.
+            # A bundled developer.publisher is the fallback when that file is absent.
+            try:
+                mod, _path = load_publisher_from_disk()
+                return _publish_with(mod)
+            except FileNotFoundError:
+                pass
+            try:
+                from developer import publisher as dev_pub
+
+                return _publish_with(dev_pub)
+            except ImportError:
+                pass
+
+        # Public build (or developer publisher genuinely missing): use the
+        # lightweight core publisher which needs no external pip.
+        return publisher.publish_by_id(module_id, increment_build=increment)
+
+    def install_from_file(
+        self,
+        zmod_path: str | Path,
+        *,
+        allow_downgrade: bool = True,
+    ) -> dict:
+        """Install a .zmod from disk (sideload). Listing metadata is taken from the manifest."""
+        path = Path(zmod_path).expanduser().resolve()
+        if not path.is_file():
+            raise FileNotFoundError(f"Package not found: {path}")
+        manifest = package.read_manifest_from_zip(path)
+        if manifest.get("submission"):
+            raise ValueError("Submission packages cannot be installed directly. Publish or import via review.")
+        module_id = dirs.slug(manifest.get("id") or path.stem)
+        candidate = int(manifest.get("build") or 0)
+        current = self.installed_build(module_id)
+        if current and candidate and versions.same_or_older(candidate, current) and not allow_downgrade:
+            raise ValueError(
+                f"{manifest.get('name') or module_id} is already on build {current}. "
+                "Pass allow_downgrade to replace with an older build."
+            )
+        min_ver = manifest.get("min_app_version")
+        if not app_supports(min_ver):
+            raise ValueError(
+                f"{manifest.get('name') or module_id} needs Z's Multi Tool {min_ver} or newer "
+                f"(this app is {APP_VERSION})."
+            )
+        manifest = package.unpack(path, dirs.overlay_modules())
+        history = dirs.history_dir(module_id) / f"build-{candidate or 'sideload'}.zmod"
+        if path.resolve() != history.resolve():
+            shutil.copy2(path, history)
+        records = load_installed()
+        records[module_id] = {
+            "id": module_id,
+            "name": manifest.get("name") or module_id,
+            "build": candidate,
+            "label": manifest.get("label") or versions.label_for(candidate),
+            "origin": "sideload",
+            "relpath": manifest.get("relpath"),
+            "sha256": package.sha256_file(path),
+            "installed_at": _now(),
+            "publisher": manifest.get("publisher") or "community",
+            "publisher_id": manifest.get("publisher_id"),
+            "publisher_display": manifest.get("publisher_display"),
+            "remote": manifest.get("remote") if isinstance(manifest.get("remote"), dict) else {},
+            "python_dependencies": dict(manifest.get("python_dependencies") or {}),
+            "python_dependency_urls": list(manifest.get("python_dependency_urls") or []),
+            "installed_py_packages": list(manifest.get("installed_py_packages") or []),
+            "native_pending_restart": bool(manifest.get("native_pending_restart")),
+        }
+        save_installed(records)
+        return records[module_id]

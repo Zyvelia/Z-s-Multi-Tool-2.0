@@ -4,8 +4,10 @@ import webbrowser
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QPixmap
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtWidgets import (
     QCheckBox,
+    QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -52,7 +54,9 @@ class SettingsView(QWidget):
         self._build_header()
         self._build_system()
         self._build_catalog_themes()
+        self._build_appearance_studio()
         self._build_updates()
+        self._build_discord_presence()
         self._build_marketplace()
         self._build_tools()
         self._build_about()
@@ -60,6 +64,7 @@ class SettingsView(QWidget):
 
     def on_show(self):
         self._refresh_tools_list()
+        self._rebuild_theme_cards()
         self._refresh_theme_selection(self.settings.get("catalog_theme") or "neon")
 
     def _panel(self):
@@ -98,27 +103,87 @@ class SettingsView(QWidget):
         reset = QPushButton("Reset Settings")
         reset.setObjectName("Danger")
         reset.clicked.connect(self._reset)
+        copy_debug = QPushButton("Copy bug report bundle")
+        copy_debug.clicked.connect(self._copy_debug_bundle)
         row.addWidget(save)
         row.addWidget(reset)
+        row.addWidget(copy_debug)
         row.addStretch(1)
         lay.addLayout(row)
+        self._debug_redact = QCheckBox("Redact paths, Steam/Epic IDs, and emails in the bundle")
+        self._debug_redact.setChecked(bool(self.settings.get("debug_bundle_redact", True)))
+        self._debug_redact.toggled.connect(
+            lambda on: self.settings.set("debug_bundle_redact", bool(on))
+        )
+        lay.addWidget(self._debug_redact)
+        dbg_hint = QLabel(
+            "Copies app version, installed modules, recent activity, and the last crash "
+            "to the clipboard. Vault passwords are never included."
+        )
+        dbg_hint.setObjectName("Muted")
+        dbg_hint.setWordWrap(True)
+        lay.addWidget(dbg_hint)
         self._body.addWidget(frame)
 
+    def _copy_debug_bundle(self):
+        from core.services.debug_bundle import build_text
+
+        redact = bool(self.settings.get("debug_bundle_redact", True))
+        text = build_text(redact=redact)
+        QGuiApplication.clipboard().setText(text)
+        note = "Redacted paths and account IDs." if redact else "Full paths included (turn on redaction for public posts)."
+        QMessageBox.information(
+            self,
+            "Bug report bundle",
+            f"Copied to clipboard. {note}",
+        )
+
     def _build_catalog_themes(self):
-        frame, lay = self._panel()
+        self._catalog_theme_frame, lay = self._panel()
         self._title(lay, "Home / Catalog")
         hint = QLabel("Choose a color theme for the tool grid. Changes apply immediately.")
         hint.setObjectName("Muted")
         hint.setWordWrap(True)
         lay.addWidget(hint)
-        row = QHBoxLayout()
+        self._theme_row = QHBoxLayout()
+        lay.addLayout(self._theme_row)
+        self._body.addWidget(self._catalog_theme_frame)
+        self._rebuild_theme_cards()
+
+    def _rebuild_theme_cards(self):
+        while self._theme_row.count():
+            item = self._theme_row.takeAt(0)
+            w = item.widget()
+            if w is not None:
+                w.deleteLater()
+        self._theme_cards.clear()
         current = self.settings.get("catalog_theme") or "neon"
-        for bundle in list_catalog_themes():
+        for bundle in list_catalog_themes(self.settings):
             card = self._theme_card(bundle, bundle.id == current)
             self._theme_cards[bundle.id] = card
-            row.addWidget(card)
-        row.addStretch(1)
-        lay.addLayout(row)
+            self._theme_row.addWidget(card)
+        self._theme_row.addStretch(1)
+
+    def _build_appearance_studio(self):
+        frame, lay = self._panel()
+        self._title(lay, "Appearance studio")
+        hint = QLabel(
+            "Build app-wide colors, fonts, background gradients, and loading animation speed. "
+            "Per-module looks are in each module’s gear menu → Appearance studio. "
+            "Export JSON to share themes."
+        )
+        hint.setObjectName("Muted")
+        hint.setWordWrap(True)
+        lay.addWidget(hint)
+        from core.qt.appearance_studio import AppearanceStudioPanel
+
+        self._appearance_studio = AppearanceStudioPanel(
+            self.settings,
+            self._apply_theme_cb,
+            self._rebuild_theme_cards,
+            self,
+        )
+        lay.addWidget(self._appearance_studio)
         self._body.addWidget(frame)
 
     def _theme_card(self, bundle, selected):
@@ -207,11 +272,97 @@ class SettingsView(QWidget):
         if box.exec() == QMessageBox.StandardButton.Yes:
             updater.apply_update(update["url"])
 
+    def _build_discord_presence(self):
+        frame, lay = self._panel()
+        self._title(lay, "Discord Rich Presence")
+        hint = QLabel(
+            "Control what friends see in Discord while Z's Multi Tool is running. "
+            "Custom mode keeps your text until you change it; Auto follows the open tool/page."
+        )
+        hint.setObjectName("Muted")
+        hint.setWordWrap(True)
+        lay.addWidget(hint)
+
+        self._discord_enabled = QCheckBox("Show Rich Presence in Discord")
+        self._discord_enabled.setChecked(bool(self.settings.get("discord_rpc_enabled", True)))
+        self._discord_enabled.toggled.connect(self._on_discord_enabled)
+        lay.addWidget(self._discord_enabled)
+
+        self._discord_mode = QComboBox()
+        self._discord_mode.addItem("Auto (follow current page / media)", "auto")
+        self._discord_mode.addItem("Custom (fixed text below)", "custom")
+        self._discord_mode.addItem("Hidden (do not show)", "hidden")
+        mode = str(self.settings.get("discord_rpc_mode") or "auto")
+        idx = self._discord_mode.findData(mode)
+        self._discord_mode.setCurrentIndex(idx if idx >= 0 else 0)
+        self._discord_mode.currentIndexChanged.connect(self._on_discord_mode_changed)
+        lay.addWidget(self._discord_mode)
+
+        self._discord_details = QLineEdit()
+        self._discord_details.setPlaceholderText("Details line (main title)")
+        self._discord_details.setText(str(self.settings.get("discord_rpc_details") or "Z's Multi Tool"))
+        self._discord_details.editingFinished.connect(self._save_discord_fields)
+        lay.addWidget(self._discord_details)
+
+        self._discord_state = QLineEdit()
+        self._discord_state.setPlaceholderText("State line (subtitle)")
+        self._discord_state.setText(str(self.settings.get("discord_rpc_state") or "In catalog"))
+        self._discord_state.editingFinished.connect(self._save_discord_fields)
+        lay.addWidget(self._discord_state)
+
+        self._discord_buttons = QCheckBox("Show GitHub / Discord buttons on profile")
+        self._discord_buttons.setChecked(bool(self.settings.get("discord_rpc_show_buttons", True)))
+        self._discord_buttons.toggled.connect(self._on_discord_buttons)
+        lay.addWidget(self._discord_buttons)
+
+        apply_row = QHBoxLayout()
+        apply_now = QPushButton("Apply to Discord now")
+        apply_now.setObjectName("Primary")
+        apply_now.clicked.connect(self._apply_discord_presence)
+        apply_row.addWidget(apply_now)
+        apply_row.addStretch(1)
+        lay.addLayout(apply_row)
+        self._sync_discord_field_enabled()
+        self._body.addWidget(frame)
+
+    def _sync_discord_field_enabled(self):
+        custom = self._discord_mode.currentData() == "custom"
+        on = self._discord_enabled.isChecked() and self._discord_mode.currentData() != "hidden"
+        self._discord_details.setEnabled(custom and on)
+        self._discord_state.setEnabled(custom and on)
+        self._discord_buttons.setEnabled(on)
+
+    def _on_discord_enabled(self, on: bool):
+        self.settings.set("discord_rpc_enabled", bool(on))
+        self._sync_discord_field_enabled()
+        self._apply_discord_presence()
+
+    def _on_discord_mode_changed(self):
+        self.settings.set("discord_rpc_mode", self._discord_mode.currentData())
+        self._sync_discord_field_enabled()
+        self._apply_discord_presence()
+
+    def _on_discord_buttons(self, on: bool):
+        self.settings.set("discord_rpc_show_buttons", bool(on))
+        self._apply_discord_presence()
+
+    def _save_discord_fields(self):
+        self.settings.set("discord_rpc_details", self._discord_details.text().strip())
+        self.settings.set("discord_rpc_state", self._discord_state.text().strip())
+
+    def _apply_discord_presence(self):
+        self._save_discord_fields()
+        discord = getattr(getattr(self.page_manager, "container", None), "discord_service", None)
+        if discord is None:
+            return
+        discord.apply_settings_presence(None, None)
+
     def _build_marketplace(self):
         frame, lay = self._panel()
         self._title(lay, "Module Marketplace")
         hint = QLabel(
-            "Point this at your marketplace index.json to install modules "
+            "Leave the URL empty to use the local publisher store on this PC. "
+            "Point it at an index.json later to pull community or hosted modules "
             "without updating Z's Multi Tool itself."
         )
         hint.setObjectName("Muted")
@@ -223,22 +374,42 @@ class SettingsView(QWidget):
         self.marketplace_url.editingFinished.connect(self._save_marketplace_url)
         lay.addWidget(self.marketplace_url)
 
-        self.marketplace_only = QCheckBox("Use marketplace modules only")
-        self.marketplace_only.setChecked(bool(self.settings.get("marketplace_only")))
-        self.marketplace_only.setToolTip(
-            "When enabled, modules shipped inside the app are not loaded. "
-            "Only modules installed through the Marketplace are available."
+        host_hint = QLabel(
+            "Publishing (developer): point at a local clone of zmt-marketplace. "
+            "Module builds are written there (index.json and packages/), not under "
+            "PublishedModules. Enable auto-push to commit and push after each Publish, "
+            "or run scripts\\push_marketplace.bat manually."
         )
-        self.marketplace_only.toggled.connect(self._save_marketplace_only)
-        lay.addWidget(self.marketplace_only)
-
-        marketplace_mode_hint = QLabel(
-            "Enable this after you have published the modules you want users to choose. "
-            "Changing this setting requires restarting the app."
+        host_hint.setObjectName("Muted")
+        host_hint.setWordWrap(True)
+        lay.addWidget(host_hint)
+        self.marketplace_git_dir = QLineEdit()
+        self.marketplace_git_dir.setPlaceholderText(r"E:\path\to\zmt-marketplace")
+        self.marketplace_git_dir.setText(str(self.settings.get("marketplace_git_dir") or ""))
+        self.marketplace_git_dir.editingFinished.connect(self._save_marketplace_git_dir)
+        lay.addWidget(self.marketplace_git_dir)
+        self._marketplace_auto_push = QCheckBox(
+            "Auto-push to GitHub after publishing a module build"
         )
-        marketplace_mode_hint.setObjectName("Muted")
-        marketplace_mode_hint.setWordWrap(True)
-        lay.addWidget(marketplace_mode_hint)
+        self._marketplace_auto_push.setChecked(bool(self.settings.get("marketplace_auto_push")))
+        self._marketplace_auto_push.toggled.connect(
+            lambda v: self.settings.set("marketplace_auto_push", bool(v))
+        )
+        lay.addWidget(self._marketplace_auto_push)
+        self._lazy_load_plugins = QCheckBox(
+            "Fast startup: load module code only when you open a tool (restart app)"
+        )
+        self._lazy_load_plugins.setChecked(bool(self.settings.get("lazy_load_plugins", True)))
+        self._lazy_load_plugins.toggled.connect(
+            lambda v: self.settings.set("lazy_load_plugins", bool(v))
+        )
+        lay.addWidget(self._lazy_load_plugins)
+        welcome_again = QPushButton("Show welcome message again")
+        welcome_again.clicked.connect(self._show_welcome_again)
+        lay.addWidget(welcome_again, alignment=Qt.AlignmentFlag.AlignLeft)
+        push_now = QPushButton("Push marketplace to GitHub now")
+        push_now.clicked.connect(self._push_marketplace_now)
+        lay.addWidget(push_now, alignment=Qt.AlignmentFlag.AlignLeft)
 
         open_market = QPushButton("Open Marketplace")
         open_market.setObjectName("Primary")
@@ -246,11 +417,27 @@ class SettingsView(QWidget):
         lay.addWidget(open_market, alignment=Qt.AlignmentFlag.AlignLeft)
         self._body.addWidget(frame)
 
+    def _show_welcome_again(self):
+        from core.qt.onboarding_dialog import WelcomeMarketplaceDialog
+
+        WelcomeMarketplaceDialog(self.settings, self).exec()
+
     def _save_marketplace_url(self):
         self.settings.set("marketplace_url", self.marketplace_url.text().strip())
 
-    def _save_marketplace_only(self, enabled):
-        self.settings.set("marketplace_only", bool(enabled))
+    def _save_marketplace_git_dir(self):
+        self.settings.set("marketplace_git_dir", self.marketplace_git_dir.text().strip())
+
+    def _push_marketplace_now(self):
+        from core.marketplace.hosting_sync import push_from_settings
+
+        self._save_marketplace_git_dir()
+        result = push_from_settings(self.settings)
+        QMessageBox.information(
+            self,
+            "Marketplace upload",
+            result.message,
+        )
 
     def _build_tools(self):
         frame, lay = self._panel()
@@ -314,6 +501,8 @@ class SettingsView(QWidget):
         self.settings.reset()
         self.auto_update.setChecked(bool(self.settings.get("auto_update_check")))
         self.marketplace_url.setText(str(self.settings.get("marketplace_url") or ""))
+        self.marketplace_git_dir.setText(str(self.settings.get("marketplace_git_dir") or ""))
+        self._marketplace_auto_push.setChecked(bool(self.settings.get("marketplace_auto_push")))
         self._refresh_tools_list()
         self._refresh_theme_selection(self.settings.get("catalog_theme") or "neon")
         if self._apply_theme_cb:

@@ -5,7 +5,7 @@ A modular Windows desktop app built with **Python 3.11+** and **Qt (PySide6)**. 
 ![Python](https://img.shields.io/badge/python-3.11%2B-blue)
 ![Qt](https://img.shields.io/badge/UI-PySide6-41cd52)
 ![Platform](https://img.shields.io/badge/platform-Windows-lightgrey)
-![Version](https://img.shields.io/badge/version-4.0.5-green)
+![Version](https://img.shields.io/badge/version-4.0.8-green)
 
 **Repository:** https://github.com/Zyvelia/Z-s-Multi-Tool-2.0
 

@@ -11,7 +11,7 @@ from __future__ import annotations
 import threading
 import tkinter as tk
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QObject, QTimer, Signal
 
 _orig_after = None
 _orig_after_idle = None
@@ -20,6 +20,28 @@ _installed = False
 _lock = threading.Lock()
 _seq = 0
 _jobs: dict[str, dict] = {}
+
+
+class _QtAfterDispatcher(QObject):
+    dispatch = Signal(object)
+
+    def __init__(self):
+        super().__init__()
+        self.dispatch.connect(self._dispatch)
+
+    def _dispatch(self, payload):
+        delay, callback = payload
+        QTimer.singleShot(max(0, int(delay)), callback)
+
+
+_dispatcher = None
+
+
+def _get_dispatcher():
+    global _dispatcher
+    if _dispatcher is None:
+        _dispatcher = _QtAfterDispatcher()
+    return _dispatcher
 
 
 def schedule(ms, func, *args):
@@ -43,7 +65,16 @@ def schedule(ms, func, *args):
         except Exception:
             pass
 
-    QTimer.singleShot(max(0, int(ms)), fire)
+    # QTimer.singleShot must be created on a thread with a live Qt event
+    # dispatcher. Tk worker threads do not have one, so marshal the request
+    # onto the Qt application's thread first.
+    try:
+        dispatcher = _get_dispatcher()
+        dispatcher.dispatch.emit((max(0, int(ms)), fire))
+    except Exception:
+        with _lock:
+            _jobs.pop(ident, None)
+        return None
     return ident
 
 
@@ -57,6 +88,10 @@ def install() -> None:
     tk.Misc.after = _after
     tk.Misc.after_idle = _after_idle
     tk.Misc.after_cancel = _after_cancel
+    try:
+        _get_dispatcher()
+    except Exception:
+        pass
     _installed = True
 
 
