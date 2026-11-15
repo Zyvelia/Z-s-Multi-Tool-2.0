@@ -81,7 +81,10 @@ def publish_tool(tool: dict, publisher: str = "official", *, increment_build: bo
         "label": manifest["label"],
         "published_at": manifest["published_at"],
         "sha256": manifest["sha256"],
+        # Local staging path (never committed to git when using Releases hosting).
         "file": f"packages/{module_id}/build-{build}.zmod",
+        # Clients resolve downloads via url first (GitHub Release asset).
+        "url": indexmod.github_release_asset_url(module_id, build),
     })
     listing["releases"] = sorted(listing["releases"], key=lambda r: int(r["build"]))[-20:]
     listing["latest_build"] = max(int(r["build"]) for r in listing["releases"])
@@ -121,20 +124,33 @@ def seed_listings_from_bundled():
     return data
 
 
-def copy_index_for_hosting(dest_dir: str | Path):
-    """Copy publisher index + packages so you can upload the folder as-is."""
+def copy_index_for_hosting(dest_dir: str | Path, *, copy_packages: bool = False):
+    """Copy publisher index into a hosting folder.
+
+    Default is index.json only. Package blobs are published via GitHub Releases,
+    not git — pass copy_packages=True only for local disk staging (still never
+    git-add packages/ on the Releases catalog path).
+    """
     from core.marketplace.staging import publisher_staging_root
 
     dest = Path(dest_dir).expanduser().resolve()
     dest.mkdir(parents=True, exist_ok=True)
     src = publisher_staging_root().resolve()
     if dest == src:
+        indexmod.annotate_index_file(dest / "index.json")
         return dest
     index_src = src / "index.json"
     if index_src.is_file():
         shutil.copy2(index_src, dest / "index.json")
-    packages = src / "packages"
-    if packages.exists():
-        shutil.copytree(packages, dest / "packages", dirs_exist_ok=True)
-    indexmod.rehash_index_from_packages(dest)
+    if copy_packages:
+        packages = src / "packages"
+        if packages.exists():
+            shutil.copytree(packages, dest / "packages", dirs_exist_ok=True)
+        indexmod.rehash_index_from_packages(dest)
+    else:
+        # Prefer hashes from staging packages without copying blobs into the clone.
+        indexmod.rehash_index_from_packages(src)
+        if (src / "index.json").is_file() and dest != src:
+            shutil.copy2(src / "index.json", dest / "index.json")
+    indexmod.annotate_index_file(dest / "index.json")
     return dest

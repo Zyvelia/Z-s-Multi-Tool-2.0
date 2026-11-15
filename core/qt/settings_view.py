@@ -376,9 +376,10 @@ class SettingsView(QWidget):
 
         host_hint = QLabel(
             "Publishing (developer): point at a local clone of zmt-marketplace. "
-            "Module builds are written there (index.json and packages/), not under "
-            "PublishedModules. Enable auto-push to commit and push after each Publish, "
-            "or run scripts\\push_marketplace.bat manually."
+            "The catalog push writes index.json only; .zmod packages are uploaded as "
+            "GitHub Release assets (never committed to git). Enable auto-push after "
+            "Publish, or run scripts\\push_marketplace.bat. If a clone is stuck with "
+            "oversized package commits, run scripts\\recover_marketplace_catalog.bat."
         )
         host_hint.setObjectName("Muted")
         host_hint.setWordWrap(True)

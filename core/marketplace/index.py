@@ -151,6 +151,52 @@ def rehash_index_from_packages(repo_root: Path) -> int:
     return changed
 
 
+def github_release_asset_url(module_id: str, build: int) -> str:
+    """Canonical GitHub Releases download URL for a marketplace .zmod."""
+    from core.marketplace.github_releases import asset_download_url
+
+    return asset_download_url(module_id, build)
+
+
+def annotate_release_urls(data: dict, *, force: bool = False) -> int:
+    """Set release['url'] to the GitHub Releases asset URL. Returns how many fields changed.
+
+    Keeps release['file'] for local staging paths. Clients prefer 'url' via resolve_package_url.
+    """
+    changed = 0
+    for listing in data.get("modules") or []:
+        mid = (listing.get("id") or "").strip()
+        if not mid:
+            continue
+        for release in listing.get("releases") or []:
+            try:
+                build = int(release.get("build") or 0)
+            except (TypeError, ValueError):
+                continue
+            if build < 1:
+                continue
+            want = github_release_asset_url(mid, build)
+            have = (release.get("url") or "").strip()
+            if force or have != want:
+                release["url"] = want
+                if have != want:
+                    changed += 1
+            if not (release.get("file") or "").strip():
+                release["file"] = f"packages/{mid}/build-{build}.zmod"
+    return changed
+
+
+def annotate_index_file(index_path: Path, *, force: bool = False) -> int:
+    """Load index.json, annotate release URLs, save if anything changed."""
+    path = Path(index_path)
+    data = load_json(path)
+    changed = annotate_release_urls(data, force=force)
+    if changed:
+        data["updated"] = datetime.now(timezone.utc).isoformat()
+        save_json(path, data)
+    return changed
+
+
 def resolve_package_url(index_url: str, release: dict) -> str:
     url = (release.get("url") or "").strip()
     if url:

@@ -58,18 +58,21 @@ Modules are distributed separately from the core application through the Z's Mul
 **Marketplace repository:**
 https://github.com/Zyvelia/zmt-marketplace
 
-The marketplace contains the package index and `.zmod` packages:
+The marketplace **git** repo hosts the catalog index. Package binaries are published as **GitHub Release** assets (not as files in git):
 
 ```text
-zmt-marketplace/
-├── index.json
-└── packages/
-    ├── ai-chat/
-    │   └── build-1.zmod
-    ├── media-player/
-    │   └── build-1.zmod
-    └── ...
+zmt-marketplace/          (git)
+├── index.json            ← catalog only (each release has a url)
+└── README.md
+
+GitHub Releases           (binaries)
+└── zmod-<module>-build-N /
+    └── build-N.zmod
 ```
+
+Example download URL:
+
+`https://github.com/Zyvelia/zmt-marketplace/releases/download/zmod-media-player-build-1/build-1.zmod`
 
 The public Z's Multi Tool repository does **not** need to contain the downloadable module source tree.
 
@@ -82,11 +85,11 @@ Edit module
     ↓
 Publish next build
     ↓
-Build N .zmod
+Build N .zmod (local staging)
     ↓
-Update marketplace index
+Upload .zmod as a GitHub Release asset
     ↓
-Publish to zmt-marketplace
+Commit/push index.json only (with release url)
     ↓
 Users see an available update
 ```
@@ -453,9 +456,8 @@ Developer-only / local:
 
 Separate marketplace repository:
 zmt-marketplace/
-├── index.json
-└── packages/
-    └── *.zmod
+├── index.json          (git)
+└── GitHub Releases     (.zmod assets; not in git)
 ```
 
 The exact local developer layout can vary; the important separation is that private publisher credentials and developer-only tooling are not shipped with the public client.

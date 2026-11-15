@@ -36,8 +36,11 @@ def main() -> int:
                 missing += 1
                 print(f"[missing] {listing.get('id')} -> {rel}")
     updated = indexmod.rehash_index_from_packages(repo)
+    annotated = indexmod.annotate_index_file(repo / "index.json")
     print(f"Done. Updated {updated} release hash(es); {missing} missing file(s).")
-    print("Commit and push index.json (and packages/ if you repacked).")
+    if annotated:
+        print(f"Annotated {annotated} GitHub Release URL(s).")
+    print("Commit and push index.json only — do not git add packages/ (use GitHub Releases).")
     return 0 if missing == 0 else 1
 
 
