@@ -86,7 +86,7 @@ public partial class PlayerWindow
         if(layout==savedLayout)return;
         try{MusicStateStore.Save(LayoutFile,layout,LayoutFileLimit);savedLayout=layout;}
         catch(Exception ex) when(ex is IOException or UnauthorizedAccessException or JsonException or NotSupportedException)
-        {StatusLabel.ToolTip="Layout settings could not be saved: "+ex.Message;}
+        {StatusLabel.Text="Layout settings could not be saved: "+ex.Message;}
     }
     private void ApplyLibraryLayout()
     {
@@ -112,8 +112,6 @@ public partial class PlayerWindow
         FocusButton.Content=layoutFocus?"Restore panels":"Focus library";
         LibraryToggleButton.Content=layoutFocus?"Show library":layout.LibraryVisible?(nav?"Hide library":"Library (narrow)"):"Show library";
         QueueToggleButton.Content=layoutFocus?"Show queue":layout.QueueVisible?(q?"Hide queue":"Queue (narrow)"):"Show queue";
-        LibraryToggleButton.ToolTip=layout.LibraryVisible&&!nav&&!layoutFocus?"Navigation will return when the window is wider. Click to disable it.":"Show or hide library navigation";
-        QueueToggleButton.ToolTip=layout.QueueVisible&&!q&&!layoutFocus?"Queue will return when the window is wider. Click to disable it.":"Show or hide now playing and queue";
     }
     private void SetLibraryPanels(bool libraryVisible,bool queueVisible,double left,double right)
     {

@@ -33,15 +33,14 @@ public partial class PlayerWindow
             var selected=library.Shuffle&&ActiveShuffleMode==mode;
             var label=(selected?"●  ":"")+ShufflePolicy.Label(mode);
             var item=MusicAction(menu,label,(_,__)=>ChooseShuffleMode(mode));
-            ToolTipService.SetIsEnabled(item, false);
-            item.ToolTip=mode switch{
+            System.Windows.Automation.AutomationProperties.SetHelpText(item, mode switch{
                 ShuffleMode.Classic=>"Random; repeat all can revisit tracks.",
                 ShuffleMode.Smart=>"Prefer tracks you haven't played recently.",
                 ShuffleMode.FullRotation=>"Play every queue entry before repeating.",
                 ShuffleMode.ArtistBalanced=>"Prefer a different artist when possible.",
                 ShuffleMode.Discovery=>"Give rarely played tracks more chance.",
                 ShuffleMode.FavoritesMix=>"Favor starred tracks without excluding others.",
-                _=>"Shuffle mode"};
+                _=>"Shuffle mode"});
         }
         menu.IsOpen=true;
     }

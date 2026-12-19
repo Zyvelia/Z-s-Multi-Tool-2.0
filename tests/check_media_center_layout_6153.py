@@ -16,7 +16,7 @@ assert all(t not in check for t in ('SaveCatalog(', 'SaveQueue(', 'jobs.Add(', '
 assert 'playbackActive!=null&&ReferenceEquals(selected,watcherPage)' in g and 'bar.Visibility=dedicated?Visibility.Collapsed:Visibility.Visible' in g
 assert 'WorkspacePageChanged+=SetCenterButtonState' in n and 'WorkspacePageChanged-=SetCenterButtonState' in n and 'OpenDownloadSettings("Download queue")' in n and 'CenterWatchersButton' in x
 assert 'UpdateNavigationHighlight("Home")' in host
-assert 'CenterImportButton.ToolTip=message;' in read(p+'AutomaticDownloadImport.cs') and 'StatusLabel.Text=message;' not in read(p+'AutomaticDownloadImport.cs')
+assert 'SetHelpText(CenterImportButton,message);' in read(p+'AutomaticDownloadImport.cs') and 'StatusLabel.Text=message;' not in read(p+'AutomaticDownloadImport.cs')
 assert 'Label(lastImportStatus)' in read(p+'DownloadInbox.cs')
 assert 'Source="{Binding Source, ElementName=CoverArt}"' in x
 m=json.loads(read(p+'manifest.json'));assert tuple(map(int,m['version'].split('.'))) >= (3,6,2) and tuple(map(int,m['min_host'].split('.'))) >= (6,1,53)

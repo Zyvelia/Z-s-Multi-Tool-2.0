@@ -50,7 +50,6 @@ public partial class PlayerWindow
             button.Visibility=(name switch{"Artist"=>layout.ArtistColumn,"Album"=>layout.AlbumColumn,"Genre"=>layout.GenreColumn,"Duration"=>layout.DurationColumn,_=>true})?Visibility.Visible:Visibility.Collapsed;
             button.Content=name.ToUpperInvariant()+(library.Sort==name?(library.SortDescending?" ↓":" ↑"):"");
         }
-        TrackColumnsButton.ToolTip="Table columns and layout · automatic batch scrolling enabled";
     }
     private void ShowTrackColumnsMenu(object sender,RoutedEventArgs e)
     {

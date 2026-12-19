@@ -339,7 +339,6 @@ public partial class PlayerWindow
                 title.Text = player.current?.Title ?? "No video selected";
                 if(!player.playing)RevealControls();
                 playbackState.Text = player.current==null?"Choose a video from your library":(player.opened?(player.playing?"Playing":"Paused"):player.playing?"Opening…":player.resumePending?"Ready to resume":"Stopped")+" · "+player.PlaybackEngineLabel;
-                title.ToolTip=player.current?.Title;
                 nativeHost.Visibility = player.nativeVideoRequested ? Visibility.Visible : Visibility.Collapsed;
                 picture.Visibility = player.nativeVideoRequested ? Visibility.Collapsed : Visibility.Visible;
                 empty.Visibility = !player.nativeVideoRequested && picture.Source == null ? Visibility.Visible : Visibility.Collapsed;
@@ -350,7 +349,7 @@ public partial class PlayerWindow
                 play.Content = player.playing ? "Pause" : "Play";
                 SetZaCaption(player.zaCaption);
                 bool zaActive=player.opened&&player.zaVideoRequested&&player.zaPlayer!=null;
-                foreach(var option in nativeOptions){var section=option.Tag as string;option.IsEnabled=player.opened&&player.nativeVideoRequested&&player.nativePlayer!=null || zaActive&&(section==null||section=="Subtitles"||section=="Aspect ratio");option.ToolTip=zaActive&&!option.IsEnabled?"Not exposed by Z Audio RC3; select LibVLC to use this control.":null;}
+                foreach(var option in nativeOptions){var section=option.Tag as string;option.IsEnabled=player.opened&&player.nativeVideoRequested&&player.nativePlayer!=null || zaActive&&(section==null||section=="Subtitles"||section=="Aspect ratio");}
                 foreach(var action in seekActions)action.IsEnabled=CanSeek;
                 stop.IsEnabled=player.current!=null;
                 volume.Value = player.Volume.Value;

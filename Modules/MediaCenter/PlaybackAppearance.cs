@@ -61,8 +61,8 @@ public partial class PlayerWindow
         bool motion=playing&&opened&&!closing&&SystemParameters.ClientAreaAnimation&&Window.GetWindow(this)?.WindowState!=WindowState.Minimized;
         if(SeekMotionActive!=motion)SeekMotionActive=motion;
         string caption=playing?"Pause":resumePending?"Resume":"Play";
-        if(PlayCaption.Text!=caption){PlayCaption.Text=caption;PlayIcon.Data=(Geometry)FindResource(playing?"PauseGlyph":"PlayGlyph");AutomationProperties.SetName(PlayButton,caption);PlayButton.ToolTip=caption;}
+        if(PlayCaption.Text!=caption){PlayCaption.Text=caption;PlayIcon.Data=(Geometry)FindResource(playing?"PauseGlyph":"PlayGlyph");AutomationProperties.SetName(PlayButton,caption);}
         string mute=Volume.Value>0?"Mute":"Unmute";
-        if(!Equals(PlaybackMuteButton.ToolTip,mute)){PlaybackMuteButton.ToolTip=mute;AutomationProperties.SetName(PlaybackMuteButton,mute);PlaybackMuteButton.Content=Volume.Value>0?"Volume":"Muted";SetModeButton(PlaybackMuteButton,Volume.Value<=0);}
+        if(!Equals(AutomationProperties.GetName(PlaybackMuteButton),mute)){AutomationProperties.SetName(PlaybackMuteButton,mute);PlaybackMuteButton.Content=Volume.Value>0?"Volume":"Muted";SetModeButton(PlaybackMuteButton,Volume.Value<=0);}
     }
 }

@@ -12,7 +12,7 @@ public partial class PlayerWindow
     private sealed record PreparedImport(HandoffRequest Request,Dictionary<string,TrackMetadata> Metadata);
     private bool importRefreshPending;
     private string lastImportStatus="No automatic import processed in this session.";
-    private void ImportStatus(string message){lastImportStatus=message;CenterImportButton.Content=deferredHandoffs.Count==0?"Imports":$"Imports · {deferredHandoffs.Count} deferred";CenterImportButton.ToolTip=message;}
+    private void ImportStatus(string message){lastImportStatus=message;CenterImportButton.Content=deferredHandoffs.Count==0?"Imports":$"Imports · {deferredHandoffs.Count} deferred";System.Windows.Automation.AutomationProperties.SetHelpText(CenterImportButton,message);}
     private static PreparedImport PrepareAutomatic(InboxRow row)
     {
         var r=MediaHandoff.Read(MediaHandoff.Root,row.File);

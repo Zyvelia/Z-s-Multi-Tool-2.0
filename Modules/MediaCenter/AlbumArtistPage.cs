@@ -48,7 +48,7 @@ public partial class PlayerWindow
         if(selected!=null||group.Length==0||view is not ("Albums" or "Artists"))return;
         bool album=view=="Albums";var paths=legacyPagePaths;int count=total??paths?.Count??0;
         GroupProfile.Visibility=Visibility.Visible;ProfileKind.Text=album?"ALBUM • LOCAL LIBRARY":"ARTIST • LOCAL LIBRARY";
-        ProfileTitle.Text=groupLabel;ProfileTitle.ToolTip=groupLabel;
+        ProfileTitle.Text=groupLabel;
         ProfileDiscography.Visibility=album?Visibility.Collapsed:Visibility.Visible;
         ProfilePlay.IsEnabled=count>0;ProfilePlay.Content=Search.Text.Trim().Length==0?(album?"▶ Play album":"▶ Play artist"):"▶ Play results";
         string detail=$"{count:N0} {(Search.Text.Trim().Length==0?"tracks":"matching tracks")}";
@@ -57,7 +57,7 @@ public partial class PlayerWindow
             if(album){detail=(string.IsNullOrWhiteSpace(metadata?.Artist)?"Unknown artist":metadata!.Artist)+" · "+detail;if(metadata?.Year is uint year&&year>0)detail+=" · "+year;}
             if(ArtworkMode!="Off")_=LoadGroupArtwork(groupGeneration,new(){(sample,ProfileArtwork)});
         }
-        ProfileDetails.Text=detail;ProfileDetails.ToolTip=detail;
+        ProfileDetails.Text=detail;
     }
     private void PlayGroupResults(object sender,RoutedEventArgs e){
         if(searchDebounce.IsEnabled||GroupProfile.Visibility!=Visibility.Visible||queueQueryBusy)return;
