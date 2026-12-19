@@ -1,0 +1,7 @@
+# Windows smoke test: Game Server Manager 1.2.0
+
+1. Build client and game-server-manager, install 1.2.0 and restart. Check dark controls and sizing at 940x630, maximized and 125/150% scale. Drag profile splitter; verify no overlapping controls.
+2. With no profiles, check actions disabled and New available. Create a disposable profile, edit fields; verify dirty indicator, cancel and confirm switching/adding/closing. Save blank name and verify normalized name and no dirty prompt. Remove an entry; confirm actual server files remain.
+3. Configure a trusted disposable test server. Verify start confirmation, console navigation, stdout/stderr, CPU/RAM/uptime, hidden-console retention, pause/resume scroll, Up recall, export and clear. Test bad executable and immediate exit. Verify controls unlock on exit. Test graceful stop waiting status and close guard. Confirm force-stop only on disposable process and decline once.
+4. Verify Minecraft setup still accessible for Custom and Minecraft properties hidden for non-Minecraft. Use test configuration only; verify original backup. Test offline ZIP backup/cancellation, session schedule, and disarm after unsaved edit.
+5. Pair phone using Live Server with existing server permissions. Verify read list, rejected/expired start/stop, profile dirty rejection, valid locally approved action, revoke before approval, and no forced termination via mobile. Check no changes to response fields or endpoints.

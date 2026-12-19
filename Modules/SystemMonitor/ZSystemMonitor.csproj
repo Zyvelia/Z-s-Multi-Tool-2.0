@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>2.4.1</Version><AssemblyName>ZSystemMonitor</AssemblyName></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../ZModuleSdk/ZModuleSdk.csproj" Private="false"/></ItemGroup>
+  <ItemGroup><PackageReference Include="Microsoft.Diagnostics.Tracing.TraceEvent" Version="3.1.21"/>
+    <PackageReference Include="LibreHardwareMonitorLib" Version="0.9.4"/></ItemGroup>
+  <ItemGroup>
+    <Compile Include="../ProcessCommander/CpuTopology.cs" Link="Management/CpuTopology.cs"/>
+    <Compile Include="../ProcessCommander/ProcessCore.cs" Link="Management/ProcessCore.cs"/>
+    <Compile Include="../ProcessCommander/ProfileStore.cs" Link="Management/ProfileStore.cs"/>
+    <Compile Include="../ProcessCommander/StudioView.cs" Link="Management/StudioView.cs"/>
+  </ItemGroup>
+</Project>

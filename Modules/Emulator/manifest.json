@@ -1,0 +1,16 @@
+{
+  "id": "emulator",
+  "name": "Emulator",
+  "category": "Gaming",
+  "version": "2.0.2",
+  "sdk": 1,
+  "runtime": "dotnet-wpf",
+  "entry": "ZEmulator.dll",
+  "type": "ZEmulator.EmulatorModule",
+  "min_host": "6.1.1",
+  "required_capabilities": [
+    "session-context",
+    "background-work",
+    "discord-game-presence-v1"
+  ]
+}

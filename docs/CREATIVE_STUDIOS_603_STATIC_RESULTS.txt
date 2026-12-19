@@ -1,0 +1,169 @@
+PASS check_advanced_media.py
+PASS: advanced media static integration, version, dependency, view/queue wiring and backup implementation markers.
+PASS check_advanced_server.py
+PASS: advanced server setup, offline scheduling and console wiring markers (static).
+PASS check_ai_chat.py
+PASS: AI Chat package, provider and storage boundaries, UI wiring markers and non-destructive uninstall. Static checks only.
+PASS check_ai_chat_redesign.py
+PASS: AI Chat redesign, draft isolation wiring, permission boundaries and constructor arity (static only).
+PASS check_archive_write_order.py
+PASS: archive metadata precedes stream writes; streams close before archive commit (static only).
+PASS check_background_work_564.py
+PASS: bounded demand-driven queue, weighted admission, optional SDK, cancellation, UI and shutdown wiring (static only).
+PASS check_build_reports.py
+PASS: failed build stdout/stderr reporting, log button and regression fixtures (static only).
+PASS check_bulk_publisher.py
+PASS: bulk signing queue, key match, skip/verify, explicit publish, remote SHA catalog commit and preferences (static only).
+PASS check_creative_603.py
+PASS: Creative 1.1 version, explicit encoders, bounded previews, crop UI, cancellable progress (static).
+PASS check_creative_system_602.py
+PASS: 4 optional module manifests, SDK wiring, bounded conversion, WinGet confirmation, process identity checks and opt-in sampling (static only).
+PASS check_data_recovery_565.py
+PASS: offline startup, bounded hash-verified archive, staged restore, recovery marker, read-only SQLite check (static only).
+PASS check_design_system_2.py
+PASS: shared controls and targeted fixes (static only).
+PASS check_embedded_gaming.py
+PASS: embedded Gaming Hub lifecycle, dynamic styles, layout, sorting and test wiring (static only).
+PASS check_embedded_media.py
+PASS: embedded player, persistent engine, shared resource keys, dock and transactional package wiring (static only).
+PASS check_embedded_vault.py
+PASS: embedded vault, privacy callbacks, storage compatibility markers, offline audit and rekey wiring (static only).
+PASS check_emulator.py
+PASS: Emulator manifest, SDK, launch argument boundary, backup and non-destructive uninstall. Static checks only.
+PASS check_emulator_redesign.py
+PASS: Emulator redesigned library, engine dialog, relink safeguards and remote contract (static only).
+PASS check_game_server.py
+PASS: Game Server Manager registration, process/backup/config and shutdown guard markers (static).
+PASS check_gaming_advanced.py
+PASS: Gaming Hub advanced integration markers (static only).
+PASS check_gaming_extras.py
+PASS: Gaming Hub v1.3 grid, profiles, artwork, size and backup markers (static).
+PASS check_gaming_hub.py
+PASS: Gaming Hub project, SDK registration, discovery, launch, library and session markers. Static only.
+PASS check_gaming_redesign.py
+PASS: Gaming Hub redesign layout, menu routing and launch guards (static only).
+PASS check_integration.py
+PASS: dynamic manifest, workspace and theme contracts, bulk update wiring, installer and sample (static only).
+PASS check_live_ai.py
+PASS: scoped local AI route, job ownership, bounded inputs, cancellation, UI and project links (static).
+PASS check_live_game_servers.py
+PASS: server scope, opaque IDs, local approvals, saved-profile binding and graceful stop (static)
+PASS check_live_gaming.py
+PASS: scoped gaming catalog, opaque IDs, bounded pagination, local review, default-deny grants, module versions (static).
+PASS check_live_hardware.py
+PASS: hardware route, opt-in device and session scopes, cache, projection, UI, XML (static).
+PASS check_live_music.py
+PASS: scoped music API, allowlisted byte ranges, independent grants and dispatcher controls (static)
+PASS check_live_reliability.py
+PASS: scoped HTTPS, auth throttling, redacted bounded activity and test linkage (static)
+PASS check_live_server.py
+PASS: live server routing, scope, session token, lifecycle, bounded streams, UI and test wiring (static).
+PASS check_marketplace_connectivity.py
+PASS: official URL repair, refresh single-flight, connection panel, version display, dark selectors, guided trust and unchanged verification markers (static only).
+PASS check_media.py
+PASS: media XAML handlers/resources, SDK project references, manifest, safe-mode gate and non-destructive library references.
+PASS check_media_state.py
+PASS: explicit SDK playback state type (static).
+PASS check_module_compile_fixes.py
+PASS: module syntax/warning fixes and bulk build failure summary (static only).
+PASS check_module_management.py
+PASS: manager availability, per-module restart guard, explicit session closure, restart handoff and context actions (static only).
+PASS check_music_audio.py
+PASS: versioned audio dependencies, WASAPI lifecycle, DSP, shared playback and settings wiring (static only).
+PASS check_music_compact.py
+PASS: compact window and shared engine wiring, seek guards, keyboard shortcuts, opt-in media key registration and cleanup (static only).
+PASS check_music_index_180.py
+PASS: 10,000 synthetic index rows, insertion 0.10s, final filtered page 0.001s, integrity, literal search and rollback (Python SQLite).
+PASS check_music_large_library.py
+PASS: large-library bounds, streamed persistence, worker startup, cancellation, bounded queue and toolbar wiring (static only).
+PASS check_music_library.py
+PASS: opt-in discovery, bounds, cancellation, drag/drop, persisted sorting, unavailable/relink integration (static only).
+PASS check_music_listening.py
+PASS: listening UI, bounded local lyrics, frame ramps, overlap lifecycle, sleep timer and shuffle reservation (static only).
+PASS check_music_playback.py
+PASS: playback checkpoint, paused restore, queue remaps, shuffle cycle/history and persistence wiring (static only).
+PASS check_music_premium.py
+PASS: real library home, inline group views, paged artwork, track context actions, version and playback wiring (static only).
+PASS check_music_sqlite.py
+PASS: SQLite SQL schema, rollback, indexed page plan and source wiring; C# runtime separate.
+PASS check_music_stability.py
+PASS: debounce, thumbnail bounds, recovery and playback failure wiring (static only).
+PASS check_notes.py
+PASS: Notes registration, editor, persistence, search and package manager label fix (static).
+PASS check_notes_redesign.py
+PASS: Notes navigation, editing, transactional save order, revision and mobile scope (static).
+PASS check_online_marketplace.py
+PASS: native index/signature interoperability markers, bounded downloads, trust/commit order and UI wiring. Static only.
+PASS check_packages.py
+PASS: native package allowlist, manifest, integrity, transaction/recovery, UI and builder wiring markers. Static only.
+PASS check_performance.py
+PASS: deferred gallery, search coalescing, catalog indexes, recent-game cache, telemetry cadence, diagnostics and package verification markers (static only).
+PASS check_performance_562.py
+PASS: on-demand diagnostics, bounded history, disposal, UI wiring and local-only report (static only).
+PASS check_platform_600.py
+PASS: on-demand palette, cached metadata, explicit dispatch, safe-mode exclusion, workspace presets and release version (static only).
+PASS check_premium_marketplace.py
+PASS: storefront metadata, filters, bounded opt-in artwork, listing editor and regression test wiring (static only).
+PASS check_production_590.py
+PASS: session marker lifecycle, independent package recovery, validated rollback retention, staged publish and safe-mode shortcut (static only).
+PASS check_publisher.py
+PASS: Publisher Studio XML, event wiring, detached-signature and draft/index verification markers. Static only.
+PASS check_publisher_guide.py
+PASS: key setup paths, event wiring, no-overwrite checks, embedded publishing guide and regression coverage (static only).
+PASS check_publisher_paths.py
+PASS: publisher path validation, signing workflow and draft prerequisites (static only).
+PASS check_publisher_theme.py
+PASS: publisher theme dictionary, popup/toggle/item states, content hosts, scroll track, resource keys and all selectors (static only).
+PASS check_quick_send.py
+PASS: browser JavaScript syntax.
+PASS: Quick Send manifest, dependency, lifecycle, UI, pairing, bounded streaming, non-overwrite and browser integration markers.
+PASS check_quick_send_redesign.py
+PASS: Quick Send redesign markers (static only).
+PASS check_real_modules.py
+PASS: installed-only workspace, tools and favorites; native index filtering; empty state actions; isolated theme preview (static).
+PASS check_release_candidate.py
+PASS: RC recovery, repository check, settings backup, compatibility and icon wiring (static only).
+PASS check_release_recovery.py
+PASS: explicit remote catalog recovery, signature and identity checks, strict normal publishing and fixed ZIP timestamps (static only).
+PASS check_remote_hub.py
+PASS: Remote Hub browser JavaScript syntax.
+PASS: Remote Hub source integration, scope, pairing, permission and lifecycle markers. Static checks only.
+PASS check_remote_hub_redesign.py
+PASS: Remote Hub redesign, invitation controls, diagnostics and browser timeout markers (static only).
+PASS check_repository_manager.py
+PASS: repository actions and exact confirmation gates, backup-before-delete, native filtering, SHA-protected catalog, local scope and version edit (static only).
+PASS check_sdk_570.py
+PASS: optional developer UI, metadata-only inspection, SDK compatibility declarations and lifecycle wiring (static only).
+PASS check_secure_vault_redesign.py
+PASS: vault redesign, filter/edit/reveal/clipboard guard markers (static only).
+PASS check_server_redesign.py
+PASS: page layout, draft guards, console, process controls and unchanged approved remote operations (static).
+PASS check_shared_design.py
+PASS: shared keyed styles, gallery wiring, Notes adoption and SDK sample (static only).
+PASS check_source.py
+PASS: XAML XML, resource keys, handler references, named controls, art assets, catalog and version.
+PASS: hover transform removed; crash diagnostics and safe-mode hooks present.
+PASS: signature style resources, theme settings, wallpaper and dock controls; diagnostic launchers retained.
+PASS check_stability_561.py
+PASS: 5.6.1 bounded catalog reads, worker parsing, cancellation boundary, task summary, shutdown and installer version (static only).
+PASS check_storefront_580.py
+PASS: storefront filters, cached projections, on-demand background inventory, guarded installs and test wiring (static only).
+PASS check_storefront_polish.py
+PASS: storefront labels, hint, keyboard shortcut, single selection surface, pixel scrolling, scoped scrollbar/progress templates and preserved install wiring (static only).
+PASS check_system_monitor.py
+PASS: System Monitor project, manifest, native package registration, sampling and lifecycle markers. Static only.
+PASS check_system_monitor_redesign.py
+PASS: System Monitor navigation, read-only process identity and histories, sampling, compact view and compatibility (static).
+PASS check_taglib_packaging.py
+PASS: canonical TagLib dependency, preflight and shared publisher validation (static only).
+PASS check_task_center.py
+PASS: task center synchronization, bounded history, cancellation, marketplace wiring, lifecycle exclusion and optional SDK contract (static only).
+PASS check_unified_launcher.py
+PASS: single launcher, build/recovery entry points and package-manager data boundary (static).
+PASS check_vault.py
+PASS: vault manifest, SDK references, local allowlist, storage and lock implementation markers, install/uninstall scripts and test sources. Static checks only.
+PASS check_workspace_layout.py
+PASS: layout validation, persistence, profile editor, home-only filtering, local drag restrictions, shortcuts and sizing wiring (static only).
+PASS check_workspace_media_polish.py
+PASS: dark workspace tab templates, selection host, accessible search, empty state, pixel scrolling, control wiring and module version (static only).
+Linux FFmpeg CLI smoke: source preview/dimensions, crop/rotation, software H.264 export/progress, FFprobe duration passed. C# and Windows tests not executed.

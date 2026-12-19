@@ -1,0 +1,1 @@
+SQL-only Python SQLite 3.46.1: 500,000 tracks + 500,000 metadata rows; commit 5.75s; count + final page 0.028s; file 192.6 MiB; integrity OK. Synthetic short metadata; not C# runtime or WPF performance.

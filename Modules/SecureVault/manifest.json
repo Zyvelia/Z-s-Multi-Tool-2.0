@@ -1,0 +1,11 @@
+{
+  "id": "secure-vault",
+  "name": "Secure Vault",
+  "category": "Security",
+  "version": "2.1.3",
+  "sdk": 1,
+  "runtime": "dotnet-wpf",
+  "entry": "ZSecureVault.dll",
+  "type": "ZSecureVault.VaultModule",
+  "min_host": "6.1.1"
+}

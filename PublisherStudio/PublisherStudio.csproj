@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>1.2.4</Version><AssemblyName>ZPublisherStudio</AssemblyName><ApplicationIcon>../ZMultiTool/Assets/ZMultiTool.ico</ApplicationIcon></PropertyGroup>
+  <ItemGroup><Resource Include="../ZMultiTool/Assets/ZMultiTool.logo.png" Link="Assets/ZMultiTool.logo.png"/></ItemGroup><ItemGroup><Compile Include="../ZMultiTool/ModulePackages.cs" Link="Core/ModulePackages.cs"/></ItemGroup>
+  <ItemGroup><EmbeddedResource Include="PublishingGuide.md" LogicalName="ZPublisherStudio.PublishingGuide.md"/></ItemGroup>
+</Project>

@@ -1,0 +1,34 @@
+check_discord_artwork_6032.py: PASS
+PASS: asset key validation, privacy gates, fallback, settings wiring, eight PNG headers and version (static only).
+
+check_discord_community_6033.py: PASS
+PASS: community and notification defaults, strict endpoints, secret handling, bounded sends, privacy, lifecycle, UI wiring and version (static only).
+
+check_discord_downloader_6029.py: PASS
+PASS: download presence consent, source-only title, typed stages, transfer metrics, background and review lifecycle, version and SDK compatibility (static only).
+
+check_discord_gaming_6027.py: PASS
+PASS: game-specific consent, fixed platform labels, title validation, lifetime reporting, compatibility metadata and UI wiring (static only).
+
+check_discord_media_6028.py: PASS
+PASS: media privacy, lifecycle, timestamp wiring, MP3 embed arguments and existing artwork reader (static only).
+
+check_discord_presence_6025.py: PASS
+PASS: opt-in, local IPC bounds, privacy allowlist, SDK lifecycle, settings wiring and shutdown (static only).
+
+check_discord_priority_6031.py: PASS
+PASS: configurable ordering, manual arbitration, privacy gates, fallback, UI and compatibility wiring (static only).
+
+check_discord_privacy_6026.py: PASS
+PASS: per-module mask, privacy precedence, idle policy, test bounds, diagnostics and settings wiring (static only).
+
+check_discord_utilities_6030.py: PASS
+PASS: typed utility stages, consent, lifecycle, stable lease order, XAML wiring and packaging (static only).
+
+check_task_center.py: PASS
+PASS: task center synchronization, bounded history, cancellation, marketplace wiring, lifecycle exclusion and optional SDK contract (static only).
+
+Static checks: 10/10 passed.
+Removed: 0; modified: 18; new before report: 6.
+All Modules/ and ZModuleSdk/ files byte-identical.
+.NET SDK unavailable: Windows compile, C# tests, DPAPI, live RPC and webhook delivery NOT run.

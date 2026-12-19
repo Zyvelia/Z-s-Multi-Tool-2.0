@@ -1,0 +1,119 @@
+check_album_artist_264: PASS
+PASS: group profile/navigation wiring; 28 filtered sort combinations across 100,002 synthetic SQLite rows; bounded 36-card pages and exact artist isolation.
+
+
+check_music_memory_190: PASS
+PASS: 10,000 synthetic index rows, insert 0.08s, filtered album count + last page 0.071s, unknown groups, literal search and integrity (Python SQLite).
+
+
+check_now_playing_263: PASS
+PASS: Now Playing page static wiring, gated audio sampling, bounded lyrics requests, lifecycle and version checks.
+
+
+check_layout_preferences_261: PASS
+PASS: layout wiring, atomic separate persistence, density modes; 17984 independent sizing cases (not WPF runtime).
+
+
+check_library_layout_260: PASS
+PASS: library-first layout, compact controls, collapsed queue and tools, reversible focus mode, density, accessible video, retained paging and playback-independent handlers (static only).
+
+
+check_track_table_262: PASS
+PASS: track table wiring; 1029 independent window transitions, synthetic 100,000-track SQLite order and absolute index mapping (not WPF runtime).
+
+
+check_music_stability: PASS
+PASS: debounce, thumbnail bounds, recovery and playback failure wiring (static only).
+
+
+check_music_library: FAIL
+
+Traceback (most recent call last):
+  File "/mnt/data/work264/ZMT_v6.0.23_MediaPlayer_v2.6.4_Album_Artist_Source/tests/check_music_library.py", line 14, in <module>
+    if e.get(attr):assert re.search(r'\b'+re.escape(e.get(attr))+r'\s*\(',allcode),(attr,e.get(attr))
+                          ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('Click', 'ToggleNowPage')
+
+check_music_playback: PASS
+PASS: playback checkpoint, paused restore, queue remaps, shuffle cycle/history and persistence wiring (static only).
+
+
+check_music_premium: FAIL
+
+Traceback (most recent call last):
+  File "/mnt/data/work264/ZMT_v6.0.23_MediaPlayer_v2.6.4_Album_Artist_Source/tests/check_music_premium.py", line 15, in <module>
+    assert re.search(r'\b'+re.escape(v)+r'\s*\(',s),(k,v)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: ('Click', 'ShowGroupSort')
+
+check_music_listening: PASS
+PASS: listening UI, bounded local lyrics, frame ramps, overlap lifecycle, sleep timer and shuffle reservation (static only).
+
+
+check_music_audio: PASS
+PASS: versioned audio dependencies, WASAPI lifecycle, DSP, shared playback and settings wiring (static only).
+
+
+check_music_compact: FAIL
+
+Traceback (most recent call last):
+  File "/mnt/data/work264/ZMT_v6.0.23_MediaPlayer_v2.6.4_Album_Artist_Source/tests/check_music_compact.py", line 12, in <module>
+    assert 'miniPlayer?.UpdateFromPlayer();UpdateVideoWindow();StateChanged' in s and 'closing=true;CancelTrackPage();DisposeCompactControls();' in s and 'DisposeNativeLibrary();Engine.Close();CloseVideoWindow();' in s
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+check_music_large_library: PASS
+PASS: large-library bounds, streamed persistence, worker startup, cancellation, bounded queue and toolbar wiring (static only).
+
+
+check_zaudio_integration_6023: PASS
+PASS: RC3 package integrity and pinned restore, versioned dependency inventory, opt-in playback and asynchronous lifetime wiring (static only)
+
+
+check_design_system_2: PASS
+PASS: shared controls and targeted fixes (static only).
+
+
+check_workspace_media_polish: PASS
+PASS: dark workspace tab templates, selection host, accessible search, empty state, pixel scrolling, control wiring and module version (static only).
+
+
+check_music_index_180: PASS
+PASS: 10,000 synthetic index rows, insertion 0.06s, final filtered page 0.001s, integrity, literal search and rollback (Python SQLite).
+
+
+check_music_sqlite: PASS
+PASS: SQLite SQL schema, rollback, indexed page plan and source wiring; C# runtime separate.
+
+
+check_metadata_cache_6019: PASS
+PASS: 100,000 synthetic metadata records; 200 indexed reads 0.003s, sparse update/delete preserve untouched rows, integrity verified (Python SQLite only).
+
+
+check_library_paging_6018: PASS
+PASS: 99,000 existing + 1,000 new tracks; prefix scan + append 0.154s; full rebuild 1.083s; integrity and row counts verified (Python SQLite; synthetic track/index rows only).
+
+
+check_embedded_media: PASS
+PASS: embedded player, persistent engine, shared resource keys, dock and transactional package wiring (static only).
+
+
+check_media_engine_6013: PASS
+PASS: pinned host-owned LibVLC, local playback lifecycle and HWND, settings, fallback, package and publish checks (static only).
+
+
+check_video_interface_6015: PASS
+PASS: direct video controls, compact layout, keyboard guards, native seek identity, menu cleanup and compatible module manifest (static only).
+
+
+check_sdk_integration_605: PASS
+PASS: six module package contracts, thirteen scheduled work call sites, linked cancellation, priority and admission weights (static only).
+
+
+22/25 passed. No .NET or WPF runtime validation.
+
+Retest after correcting outdated static assertions (partial-class file enumeration and Now Playing disposal sequence):
+check_music_library: PASS PASS: opt-in discovery, bounds, cancellation, drag/drop, persisted sorting, unavailable/relink integration (static only). 
+check_music_premium: PASS PASS: real library home, inline group views, paged artwork, track context actions, version and playback wiring (static only). 
+check_music_compact: PASS PASS: compact window and shared engine wiring, seek guards, keyboard shortcuts, opt-in media key registration and cleanup (static only). 
+Final targeted result: 25/25 passed.

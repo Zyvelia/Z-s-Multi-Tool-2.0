@@ -1,0 +1,17 @@
+{
+  "id": "application-manager",
+  "name": "Application Manager",
+  "category": "System",
+  "desc": "Software management, deployment queue, mixed profiles, collection review, background update scheduling, verified installers, cache maintenance, version policies, leftover recovery and PC restoration.",
+  "version": "2.6.0",
+  "sdk": 1,
+  "runtime": "dotnet-wpf",
+  "entry": "ZApplicationManager.dll",
+  "type": "ZApplicationManager.StudioModule",
+  "min_host": "6.1.75",
+  "required_capabilities": [
+    "workspace",
+    "session-context",
+    "background-work"
+  ]
+}

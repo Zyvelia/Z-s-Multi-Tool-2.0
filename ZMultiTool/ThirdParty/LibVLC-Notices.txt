@@ -1,0 +1,14 @@
+Third-party multimedia components (unmodified NuGet binaries)
+
+LibVLCSharp 3.10.2 — VideoLAN and contributors; LGPL 2.1 (commercial licensing also available).
+https://www.nuget.org/packages/LibVLCSharp/3.10.2
+https://code.videolan.org/videolan/LibVLCSharp
+
+VideoLAN.LibVLC.Windows 3.0.24 — VideoLAN and contributors; package declares LGPL-2.1-or-later.
+https://www.nuget.org/packages/VideoLAN.LibVLC.Windows/3.0.24
+https://get.videolan.org/vlc/3.0.24/
+https://code.videolan.org/videolan/libvlc-nuget
+
+LibVLC is loaded as a separate dynamic library. The source archive for ZMT does not contain the native binaries.
+The native distribution includes additional third-party plugins/components that may have their own notices and obligations.
+Before redistributing the installer, the distributor must preserve the applicable upstream notices, make corresponding source for the exact distributed libraries/plugins available as required, and review all applicable licenses and codec patent obligations. These links and LGPL text alone are not a complete redistribution compliance determination.

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>2.0.2</Version><AssemblyName>ZEmulator</AssemblyName></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../ZModuleSdk/ZModuleSdk.csproj" Private="false"/></ItemGroup>
+</Project>

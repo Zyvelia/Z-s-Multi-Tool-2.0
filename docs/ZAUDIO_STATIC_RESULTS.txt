@@ -1,0 +1,315 @@
+Static checks only; not compiled C# tests.
+check_advanced_media.py: exit 0
+PASS: advanced media static integration, version, dependency, view/queue wiring and backup implementation markers.
+
+check_advanced_server.py: exit 0
+PASS: advanced server setup, offline scheduling and console wiring markers (static).
+
+check_ai_chat.py: exit 0
+PASS: AI Chat package, provider and storage boundaries, UI wiring markers and non-destructive uninstall. Static checks only.
+
+check_ai_chat_redesign.py: exit 0
+PASS: AI Chat redesign, draft isolation wiring, permission boundaries and constructor arity (static only).
+
+check_archive_write_order.py: exit 0
+PASS: archive metadata precedes stream writes; streams close before archive commit (static only).
+
+check_background_work_564.py: exit 0
+PASS: bounded demand-driven queue, weighted admission, optional SDK, cancellation, UI and shutdown wiring (static only).
+
+check_build_reports.py: exit 0
+PASS: failed build stdout/stderr reporting, log button and regression fixtures (static only).
+
+check_bulk_publisher.py: exit 0
+PASS: bulk signing queue, key match, skip/verify, explicit publish, remote SHA catalog commit and preferences (static only).
+
+check_content_search_609.py: exit 0
+PASS: opt-in local search, bounded sources, read-only query shape and literal SQL terms (static/Python SQL fixtures only).
+
+check_creative_603.py: exit 0
+PASS: Creative 1.2 version, explicit encoders, bounded previews, crop UI, cancellable progress (static).
+
+check_creative_606.py: exit 0
+PASS: creative 1.2 options, bounded preset input, explicit encoder inspection and trim UI (static).
+
+check_creative_system_602.py: exit 0
+PASS: 4 optional module manifests, SDK wiring, bounded conversion, WinGet confirmation, process identity checks and opt-in sampling (static only).
+
+check_data_recovery_565.py: exit 0
+PASS: offline startup, bounded hash-verified archive, staged restore, recovery marker, read-only SQLite check (static only).
+
+check_database_maintenance_6021.py: exit 0
+PASS: independent SQLite WAL backup, committed snapshot, playlist and metadata round trip, read-only validation and planner optimization fixture.
+
+check_design_system_2.py: exit 0
+PASS: shared controls and targeted fixes (static only).
+
+check_embedded_gaming.py: exit 0
+PASS: embedded Gaming Hub lifecycle, dynamic styles, layout, sorting and test wiring (static only).
+
+check_embedded_media.py: exit 0
+PASS: embedded player, persistent engine, shared resource keys, dock and transactional package wiring (static only).
+
+check_embedded_vault.py: exit 0
+PASS: embedded vault, privacy callbacks, storage compatibility markers, offline audit and rekey wiring (static only).
+
+check_emulator.py: exit 0
+PASS: Emulator manifest, SDK, launch argument boundary, backup and non-destructive uninstall. Static checks only.
+
+check_emulator_redesign.py: exit 0
+PASS: Emulator redesigned library, engine dialog, relink safeguards and remote contract (static only).
+
+check_game_server.py: exit 0
+PASS: Game Server Manager registration, process/backup/config and shutdown guard markers (static).
+
+check_gaming_advanced.py: exit 0
+PASS: Gaming Hub advanced integration markers (static only).
+
+check_gaming_extras.py: exit 0
+PASS: Gaming Hub v1.3 grid, profiles, artwork, size and backup markers (static).
+
+check_gaming_hub.py: exit 0
+PASS: Gaming Hub project, SDK registration, discovery, launch, library and session markers. Static only.
+
+check_gaming_redesign.py: exit 0
+PASS: Gaming Hub redesign layout, menu routing and launch guards (static only).
+
+check_hybrid_playback_6022.py: exit 0
+PASS: hybrid routing, saved preferences, optional bounded volume curve, opt-in startup scanning (static only)
+
+check_integration.py: exit 0
+PASS: dynamic manifest, workspace and theme contracts, bulk update wiring, installer and sample (static only).
+
+check_library_health_6020.py: exit 0
+PASS: read-only SQLite integrity and malformed-tag fixture; same-size hash distinction (Python fixture; C# tests pending).
+
+check_library_paging_6018.py: exit 0
+PASS: 99,000 existing + 1,000 new tracks; prefix scan + append 0.223s; full rebuild 1.493s; integrity and row counts verified (Python SQLite; synthetic track/index rows only).
+
+check_live_ai.py: exit 0
+PASS: scoped local AI route, job ownership, bounded inputs, cancellation, UI and project links (static).
+
+check_live_game_servers.py: exit 0
+PASS: server scope, opaque IDs, local approvals, saved-profile binding and graceful stop (static)
+
+check_live_gaming.py: exit 0
+PASS: scoped gaming catalog, opaque IDs, bounded pagination, local review, default-deny grants, module versions (static).
+
+check_live_hardware.py: exit 0
+PASS: hardware route, opt-in device and session scopes, cache, projection, UI, XML (static).
+
+check_live_music.py: exit 0
+PASS: scoped music API, allowlisted byte ranges, independent grants and dispatcher controls (static)
+
+check_live_reliability.py: exit 0
+PASS: scoped HTTPS, auth throttling, redacted bounded activity and test linkage (static)
+
+check_live_server.py: exit 0
+PASS: live server routing, scope, session token, lifecycle, bounded streams, UI and test wiring (static).
+
+check_marketplace_connectivity.py: exit 0
+PASS: official URL repair, refresh single-flight, connection panel, version display, dark selectors, guided trust and unchanged verification markers (static only).
+
+check_media.py: exit 0
+PASS: media XAML handlers/resources, SDK project references, manifest, safe-mode gate and non-destructive library references.
+
+check_media_engine_6013.py: exit 0
+PASS: pinned host-owned LibVLC, local playback lifecycle and HWND, settings, fallback, package and publish checks (static only).
+
+check_media_state.py: exit 0
+PASS: explicit SDK playback state type (static).
+
+check_metadata_cache_6019.py: exit 0
+PASS: 100,000 synthetic metadata records; 200 indexed reads 0.004s, sparse update/delete preserve untouched rows, integrity verified (Python SQLite only).
+
+check_module_compile_fixes.py: exit 0
+PASS: module syntax/warning fixes and bulk build failure summary (static only).
+
+check_module_management.py: exit 0
+PASS: manager availability, per-module restart guard, explicit session closure, restart handoff and context actions (static only).
+
+check_module_session_shadowing.py: exit 0
+PASS: Emulator and Gaming Hub constructor names no longer shadow the session TextBlock; SDK assignment and scheduled calls retained.
+
+check_music_audio.py: exit 0
+PASS: versioned audio dependencies, WASAPI lifecycle, DSP, shared playback and settings wiring (static only).
+
+check_music_compact.py: exit 0
+PASS: compact window and shared engine wiring, seek guards, keyboard shortcuts, opt-in media key registration and cleanup (static only).
+
+check_music_index_180.py: exit 0
+PASS: 10,000 synthetic index rows, insertion 0.06s, final filtered page 0.001s, integrity, literal search and rollback (Python SQLite).
+
+check_music_large_library.py: exit 0
+PASS: large-library bounds, streamed persistence, worker startup, cancellation, bounded queue and toolbar wiring (static only).
+
+check_music_library.py: exit 0
+PASS: opt-in discovery, bounds, cancellation, drag/drop, persisted sorting, unavailable/relink integration (static only).
+
+check_music_listening.py: exit 0
+PASS: listening UI, bounded local lyrics, frame ramps, overlap lifecycle, sleep timer and shuffle reservation (static only).
+
+check_music_memory_190.py: exit 0
+PASS: 10,000 synthetic index rows, insert 0.11s, filtered album count + last page 0.099s, unknown groups, literal search and integrity (Python SQLite).
+
+check_music_playback.py: exit 0
+PASS: playback checkpoint, paused restore, queue remaps, shuffle cycle/history and persistence wiring (static only).
+
+check_music_premium.py: exit 0
+PASS: real library home, inline group views, paged artwork, track context actions, version and playback wiring (static only).
+
+check_music_sqlite.py: exit 0
+PASS: SQLite SQL schema, rollback, indexed page plan and source wiring; C# runtime separate.
+
+check_music_stability.py: exit 0
+PASS: debounce, thumbnail bounds, recovery and playback failure wiring (static only).
+
+check_native_audio_6016.py: exit 0
+PASS: native EQ, device selection, replay gain, delay, channel, bounded presets and compatibility (static only).
+
+check_native_windows_video_6012.py: exit 0
+PASS: global native caption handler, video library/open/expand controls, single playback engine, no added timers, shutdown wiring (static only).
+
+check_notes.py: exit 0
+PASS: Notes registration, editor, persistence, search and package manager label fix (static).
+
+check_notes_redesign.py: exit 0
+PASS: Notes navigation, editing, transactional save order, revision and mobile scope (static).
+
+check_official_publisher_6011.py: exit 0
+PASS: build-time key validation/embedding markers, official trust resolution, opt-out, verification order; static only.
+
+check_online_marketplace.py: exit 0
+PASS: native index/signature interoperability markers, bounded downloads, trust/commit order and UI wiring. Static only.
+
+check_packages.py: exit 0
+PASS: native package allowlist, manifest, integrity, transaction/recovery, UI and builder wiring markers. Static only.
+
+check_performance.py: exit 0
+PASS: deferred gallery, search coalescing, catalog indexes, recent-game cache, telemetry cadence, diagnostics and package verification markers (static only).
+
+check_performance_562.py: exit 0
+PASS: on-demand diagnostics, bounded history, disposal, UI wiring and local-only report (static only).
+
+check_platform_600.py: exit 0
+PASS: on-demand palette, cached metadata, explicit dispatch, safe-mode exclusion, workspace presets and release version (static only).
+
+check_premium_marketplace.py: exit 0
+PASS: storefront metadata, filters, bounded opt-in artwork, listing editor and regression test wiring (static only).
+
+check_production_590.py: exit 0
+PASS: session marker lifecycle, independent package recovery, validated rollback retention, staged publish and safe-mode shortcut (static only).
+
+check_publisher.py: exit 0
+PASS: Publisher Studio XML, event wiring, detached-signature and draft/index verification markers. Static only.
+
+check_publisher_guide.py: exit 0
+PASS: key setup paths, event wiring, no-overwrite checks, embedded publishing guide and regression coverage (static only).
+
+check_publisher_key_reuse.py: exit 0
+PASS: explicit bounded bulk approval, saved-key reuse, no implicit cross-publisher trust or existing-pin replacement; static only.
+
+check_publisher_paths.py: exit 0
+PASS: publisher path validation, signing workflow and draft prerequisites (static only).
+
+check_publisher_theme.py: exit 0
+PASS: publisher theme dictionary, popup/toggle/item states, content hosts, scroll track, resource keys and all selectors (static only).
+PASS: dark list surface, native caption, refresh cleanup and cancellation-safe dialog markers.
+
+check_quick_send.py: exit 0
+PASS: browser JavaScript syntax.
+PASS: Quick Send manifest, dependency, lifecycle, UI, pairing, bounded streaming, non-overwrite and browser integration markers.
+
+check_quick_send_redesign.py: exit 0
+PASS: Quick Send redesign markers (static only).
+
+check_real_modules.py: exit 0
+PASS: installed-only workspace, tools and favorites; native index filtering; empty state actions; isolated theme preview (static).
+
+check_release_candidate.py: exit 0
+PASS: RC recovery, repository check, settings backup, compatibility and icon wiring (static only).
+
+check_release_recovery.py: exit 0
+PASS: explicit remote catalog recovery, signature and identity checks, strict normal publishing and fixed ZIP timestamps (static only).
+
+check_remote_hub.py: exit 0
+PASS: Remote Hub browser JavaScript syntax.
+PASS: Remote Hub source integration, scope, pairing, permission and lifecycle markers. Static checks only.
+
+check_remote_hub_redesign.py: exit 0
+PASS: Remote Hub redesign, invitation controls, diagnostics and browser timeout markers (static only).
+
+check_repository_manager.py: exit 0
+PASS: repository actions and exact confirmation gates, backup-before-delete, native filtering, SHA-protected catalog, local scope and version edit (static only).
+
+check_sdk_570.py: exit 0
+PASS: optional developer UI, metadata-only inspection, SDK compatibility declarations and lifecycle wiring (static only).
+
+check_sdk_integration_605.py: exit 0
+PASS: six module package contracts, thirteen scheduled work call sites, linked cancellation, priority and admission weights (static only).
+
+check_secure_vault_redesign.py: exit 0
+PASS: vault redesign, filter/edit/reveal/clipboard guard markers (static only).
+
+check_server_redesign.py: exit 0
+PASS: page layout, draft guards, console, process controls and unchanged approved remote operations (static).
+
+check_shared_design.py: exit 0
+PASS: shared keyed styles, gallery wiring, Notes adoption and SDK sample (static only).
+
+check_source.py: exit 0
+PASS: XAML XML, resource keys, handler references, named controls, art assets, catalog and version.
+PASS: hover transform removed; crash diagnostics and safe-mode hooks present.
+PASS: signature style resources, theme settings, wallpaper and dock controls; diagnostic launchers retained.
+
+check_stability_561.py: exit 0
+PASS: 5.6.1 bounded catalog reads, worker parsing, cancellation boundary, task summary, shutdown and installer version (static only).
+
+check_storefront_580.py: exit 0
+PASS: storefront filters, cached projections, on-demand background inventory, guarded installs and test wiring (static only).
+
+check_storefront_polish.py: exit 0
+PASS: storefront labels, hint, keyboard shortcut, single selection surface, pixel scrolling, scoped scrollbar/progress templates and preserved install wiring (static only).
+
+check_streaming_6017.py: exit 0
+PASS: bounded local station catalog, explicit stream launch, one decoder, retry bounds, stream/local persistence isolation (static only).
+
+check_system_monitor.py: exit 0
+PASS: System Monitor project, manifest, native package registration, sampling and lifecycle markers. Static only.
+
+check_system_monitor_redesign.py: exit 0
+PASS: System Monitor navigation, read-only process identity and histories, sampling, compact view and compatibility (static).
+
+check_system_studios_604.py: exit 0
+PASS: System Studio versions, explicit package mutations, bounded selected upgrades, profile validation, core controls and opt-in rules (static).
+
+check_system_studios_607.py: exit 0
+PASS: bounded software storage, exact package details, topology safety and confirmed manual undo (static only).
+
+check_taglib_packaging.py: exit 0
+PASS: canonical TagLib dependency, preflight and shared publisher validation (static only).
+
+check_task_center.py: exit 0
+PASS: task center synchronization, bounded history, cancellation, marketplace wiring, lifecycle exclusion and optional SDK contract (static only).
+
+check_unified_launcher.py: exit 0
+PASS: single launcher, build/recovery entry points and package-manager data boundary (static).
+
+check_vault.py: exit 0
+PASS: vault manifest, SDK references, local allowlist, storage and lock implementation markers, install/uninstall scripts and test sources. Static checks only.
+
+check_video_interface_6015.py: exit 0
+PASS: direct video controls, compact layout, keyboard guards, native seek identity, menu cleanup and compatible module manifest (static only).
+
+check_web_updates_video_6014.py: exit 0
+PASS: fresh stable marketplace routing, no downgrade, native controls and lifecycle, bounded video position storage (static only).
+
+check_workspace_layout.py: exit 0
+PASS: layout validation, persistence, profile editor, home-only filtering, local drag restrictions, shortcuts and sizing wiring (static only).
+
+check_workspace_media_polish.py: exit 0
+PASS: dark workspace tab templates, selection host, accessible search, empty state, pixel scrolling, control wiring and module version (static only).
+
+check_zaudio_integration_6023.py: exit 0
+PASS: RC3 package integrity and pinned restore, versioned dependency inventory, opt-in playback and asynchronous lifetime wiring (static only)
+

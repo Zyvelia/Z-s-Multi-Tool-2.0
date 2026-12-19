@@ -1,0 +1,46 @@
+15/15 targeted static checks passed. No .NET SDK or Windows runtime available.
+
+check_now_playing_263.py: PASS
+PASS: Now Playing page static wiring, gated audio sampling, bounded lyrics requests, lifecycle and version checks.
+
+check_track_table_262.py: PASS
+PASS: track table wiring; 1029 independent window transitions, synthetic 100,000-track SQLite order and absolute index mapping (not WPF runtime).
+
+check_layout_preferences_261.py: PASS
+PASS: layout wiring, atomic separate persistence, density modes; 17984 independent sizing cases (not WPF runtime).
+
+check_library_layout_260.py: PASS
+PASS: library-first layout, compact controls, collapsed queue and tools, reversible focus mode, density, accessible video, retained paging and playback-independent handlers (static only).
+
+check_music_audio.py: PASS
+PASS: versioned audio dependencies, WASAPI lifecycle, DSP, shared playback and settings wiring (static only).
+
+check_music_listening.py: PASS
+PASS: listening UI, bounded local lyrics, frame ramps, overlap lifecycle, sleep timer and shuffle reservation (static only).
+
+check_music_premium.py: PASS
+PASS: real library home, inline group views, paged artwork, track context actions, version and playback wiring (static only).
+
+check_music_stability.py: PASS
+PASS: debounce, thumbnail bounds, recovery and playback failure wiring (static only).
+
+check_music_large_library.py: PASS
+PASS: large-library bounds, streamed persistence, worker startup, cancellation, bounded queue and toolbar wiring (static only).
+
+check_workspace_media_polish.py: PASS
+PASS: dark workspace tab templates, selection host, accessible search, empty state, pixel scrolling, control wiring and module version (static only).
+
+check_zaudio_integration_6023.py: PASS
+PASS: RC3 package integrity and pinned restore, versioned dependency inventory, opt-in playback and asynchronous lifetime wiring (static only)
+
+check_native_windows_video_6012.py: PASS
+PASS: global native caption handler, video library/open/expand controls, single playback engine, no added timers, shutdown wiring (static only).
+
+check_design_system_2.py: PASS
+PASS: shared controls and targeted fixes (static only).
+
+check_sdk_integration_605.py: PASS
+PASS: six module package contracts, thirteen scheduled work call sites, linked cancellation, priority and admission weights (static only).
+
+check_media_engine_6013.py: PASS
+PASS: pinned host-owned LibVLC, local playback lifecycle and HWND, settings, fallback, package and publish checks (static only).

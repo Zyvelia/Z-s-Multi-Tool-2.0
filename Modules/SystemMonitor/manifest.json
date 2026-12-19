@@ -1,0 +1,18 @@
+{
+  "id": "system-monitor",
+  "name": "System Center",
+  "category": "System",
+  "desc": "System Center monitoring with ETW per-application network traffic, Wi-Fi analysis, display-adapter inventory, live hardware sensors, connection diagnostics, adapter telemetry, privacy controls and storage workspaces.",
+  "version": "2.4.1",
+  "sdk": 1,
+  "runtime": "dotnet-wpf",
+  "entry": "ZSystemMonitor.dll",
+  "type": "ZSystemMonitor.SystemMonitorModule",
+  "min_host": "6.1.43",
+  "required_capabilities": [
+    "workspace",
+    "session-context",
+    "background-work",
+    "discord-utility-presence-v1"
+  ]
+}

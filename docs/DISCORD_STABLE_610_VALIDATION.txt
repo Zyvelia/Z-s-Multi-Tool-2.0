@@ -1,0 +1,66 @@
+21/21 selected static scripts passed.
+Windows build, runtime tests and live Discord not executed: .NET SDK unavailable.
+Historical 2.8.2 music-sync assertion updated to accept synchronized later versions; baseline 6.0.33 already contains 2.8.3.
+
+check_discord_artwork_6032.py: PASS
+PASS: asset key validation, privacy gates, fallback, settings wiring, eight PNG headers and version (static only).
+
+check_discord_community_6033.py: PASS
+PASS: community and notification defaults, strict endpoints, secret handling, bounded sends, privacy, lifecycle, UI wiring and version (static only).
+
+check_discord_downloader_6029.py: PASS
+PASS: download presence consent, source-only title, typed stages, transfer metrics, background and review lifecycle, version and SDK compatibility (static only).
+
+check_discord_gaming_6027.py: PASS
+PASS: game-specific consent, fixed platform labels, title validation, lifetime reporting, compatibility metadata and UI wiring (static only).
+
+check_discord_media_6028.py: PASS
+PASS: media privacy, lifecycle, timestamp wiring, MP3 embed arguments and existing artwork reader (static only).
+
+check_discord_presence_6025.py: PASS
+PASS: opt-in, local IPC bounds, privacy allowlist, SDK lifecycle, settings wiring and shutdown (static only).
+
+check_discord_priority_6031.py: PASS
+PASS: configurable ordering, manual arbitration, privacy gates, fallback, UI and compatibility wiring (static only).
+
+check_discord_privacy_6026.py: PASS
+PASS: per-module mask, privacy precedence, idle policy, test bounds, diagnostics and settings wiring (static only).
+
+check_discord_stable_610.py: PASS
+PASS: session cancellation, bounded retry, persistent emergency disable, recovery, redacted diagnostics, mock test wiring and version (static only).
+
+check_discord_utilities_6030.py: PASS
+PASS: typed utility stages, consent, lifecycle, stable lease order, XAML wiring and packaging (static only).
+
+check_task_center.py: PASS
+PASS: task center synchronization, bounded history, cancellation, marketplace wiring, lifecycle exclusion and optional SDK contract (static only).
+
+check_music_sync_282.py: PASS
+PASS: recursive reconciliation, conservative deletion, identity matching, UI and settings integration (source checks).
+
+check_now_playing_263.py: PASS
+PASS: Now Playing page static wiring, gated audio sampling, bounded lyrics requests, lifecycle and version checks.
+
+check_media_downloader_309.py: PASS
+PASS: identity tag, collision-safe rename, relocated reports, directory lookup, inventory recognition and opt-in cleanup wiring (source).
+
+check_emulator_gameplay.py: PASS
+PASS: speed scheduling, audio gating, bounded rewind, rollback, display settings and frame stepping source contracts (static only).
+
+check_gaming_advanced.py: PASS
+PASS: Gaming Hub advanced integration markers (static only).
+
+check_system_monitor.py: PASS
+PASS: System Monitor project, manifest, native package registration, sampling and lifecycle markers. Static only.
+
+check_creative_603.py: PASS
+PASS: Creative 1.2 version, explicit encoders, bounded previews, crop UI, cancellable progress (static).
+
+check_packages.py: PASS
+PASS: native package allowlist, manifest, integrity, transaction/recovery, UI and builder wiring markers. Static only.
+
+check_module_compile_fixes.py: PASS
+PASS: module syntax/warning fixes and bulk build failure summary (static only).
+
+check_thickness_arity_hotfix.py: PASS
+PASS: simple explicit WPF Thickness constructor arity and artwork padding regression (static only).

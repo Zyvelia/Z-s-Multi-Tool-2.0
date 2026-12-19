@@ -1,0 +1,5 @@
+# Shared design Windows smoke test
+1. Run `ZMT.bat (option 1)` on Windows with .NET 8 SDK. Open Theme Studio and scroll to Shared module controls. Check every accent, selection states and text readability. Tab through controls; test disabled button, confirmation Yes/No, and loading toggle. Check 100%/150%/200% display scaling and narrow windows.
+2. Build Notes via `ZMT.bat (option 2, module notes)`; import notes-1.2.0.zmod after restart. Create a disposable note, type multiline text and scroll in both editor/preview. Verify list selection, filtering, tags, pinning, save, delete confirmation and rollback. Switch accent, reopen Notes, pop out and return; verify preview headings and editor colors. Check keyboard focus and save-on-close.
+3. Verify Media Player continues across tab switches and Secure Vault locks on navigation using their existing smoke tests. Check all other module windows, marketplace installation and safe mode. No change in data locations or signing behavior expected.
+4. Optionally copy the workspace sample into Modules and build it. Check icon rendering, live resources and the owner-bound dialog. New SDK helpers require this client or newer.

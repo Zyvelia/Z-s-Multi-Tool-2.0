@@ -1,0 +1,59 @@
+22/22 selected static scripts passed. Windows compilation, C# runtime tests and live Discord pending (.NET SDK unavailable).
+Original files removed: 0. Changed original files: 27. Added files before validation report: 2. Unrelated module files byte-identical.
+
+tests/check_creative_603.py: PASS: Creative 1.2 version, explicit encoders, bounded previews, crop UI, cancellable progress (static).
+tests/check_creative_606.py: PASS: creative 1.2 options, bounded preset input, explicit encoder inspection and trim UI (static).
+tests/check_creative_system_602.py: PASS: 4 optional module manifests, SDK wiring, bounded conversion, WinGet confirmation, process identity checks and opt-in sampling (static only).
+tests/check_discord_downloader_6029.py: PASS: download presence consent, source-only title, typed stages, transfer metrics, background and review lifecycle, version and SDK compatibility (static only).
+tests/check_discord_gaming_6027.py: PASS: game-specific consent, fixed platform labels, title validation, lifetime reporting, compatibility metadata and UI wiring (static only).
+tests/check_discord_media_6028.py: PASS: media privacy, lifecycle, timestamp wiring, MP3 embed arguments and existing artwork reader (static only).
+tests/check_discord_presence_6025.py: PASS: opt-in, local IPC bounds, privacy allowlist, SDK lifecycle, settings wiring and shutdown (static only).
+tests/check_discord_privacy_6026.py: PASS: per-module mask, privacy precedence, idle policy, test bounds, diagnostics and settings wiring (static only).
+tests/check_discord_utilities_6030.py: PASS: typed utility stages, consent, lifecycle, stable lease order, XAML wiring and packaging (static only).
+tests/check_emulator.py: PASS: Emulator manifest, SDK, launch argument boundary, backup and non-destructive uninstall. Static checks only.
+tests/check_emulator_artwork.py: PASS: fixed artwork endpoints, bounded decoding, opt-in imports, no custom-cover overwrite in bulk, cancel, and persistent library compatibility (source checks).
+tests/check_emulator_consoles.py: PASS: additional console catalog, import defaults, artwork, Markdown exclusion, licensing warnings and legacy profile migration (source checks only).
+tests/check_emulator_dashboard.py: PASS: dashboard, explicit resume, opt-in persisted exit snapshot, install continuation, bounded save inventory and diagnostics source contracts (static only).
+tests/check_emulator_embedded.py: PASS: embedded emulator source contract, bounded core setup, save identity, frame/audio/input hooks and package compatibility (static only).
+tests/check_emulator_gameplay.py: PASS: speed scheduling, audio gating, bounded rewind, rollback, display settings and frame stepping source contracts (static only).
+tests/check_emulator_input.py: PASS: input profile persistence, mapping, controller polling, focus clearing, modal pause and library integration (source checks).
+tests/check_emulator_multicore.py: PASS: fixed core catalog, platform selection, legacy path, RTC, per-core install/launch and no external emulator (source checks only).
+tests/check_emulator_redesign.py: PASS: Emulator redesigned library, engine dialog, relink safeguards and remote contract (static only).
+tests/check_emulator_states.py: PASS: save state source contract, identity checks, atomic replacement, backup, UI initialization order and native rollback hooks (static only).
+tests/check_media_downloader_100.py: PASS: downloader manifest, automatic build discovery, bounded queue, argument isolation, dependencies, progress and cancellation wiring (static only).
+PASS: quick format controls, resolved titles, queue prioritization and output location wiring.
+tests/check_system_monitor.py: PASS: System Monitor project, manifest, native package registration, sampling and lifecycle markers. Static only.
+tests/check_system_monitor_redesign.py: PASS: System Monitor navigation, read-only process identity and histories, sampling, compact view and compatibility (static).
+
+Changed files:
+Installer/ZMultiTool.iss
+Modules/ImageStudio/ZImageStudio.csproj
+Modules/ImageStudio/manifest.json
+Modules/MediaConverter/ZMediaConverter.csproj
+Modules/MediaConverter/manifest.json
+Modules/SharedConversion/StudioView.cs
+Modules/SystemMonitor/MonitorWindow.cs
+Modules/SystemMonitor/SystemMonitorModule.cs
+Modules/SystemMonitor/ZSystemMonitor.csproj
+Modules/SystemMonitor/manifest.json
+README.md
+ZModuleSdk/PresenceContracts.cs
+ZMultiTool/DiscordPresenceCore.cs
+ZMultiTool/DiscordPresenceService.cs
+ZMultiTool/MainWindow.Discord.cs
+ZMultiTool/MainWindow.xaml
+ZMultiTool/ModulePackages.cs
+ZMultiTool/ZMultiTool.csproj
+docs/DISCORD_INTEGRATION_ROADMAP.md
+tests/DiscordPresenceTests/Program.cs
+tests/PackageCoreTests/Program.cs
+tests/check_creative_603.py
+tests/check_creative_606.py
+tests/check_creative_system_602.py
+tests/check_discord_downloader_6029.py
+tests/check_discord_privacy_6026.py
+tests/check_system_monitor_redesign.py
+
+Added files:
+docs/DISCORD_UTILITIES_6030.md
+tests/check_discord_utilities_6030.py

@@ -1,0 +1,38 @@
+library_refinement_276: exit 0
+PASS: both row templates, hover/focus controls, guarded selection actions, playback marker bindings, local theme persistence, search and navigation wiring.
+
+library_layout_260: exit 0
+PASS: library-first layout, compact controls, collapsed queue and tools, reversible focus mode, density, accessible video, retained paging and playback-independent handlers (static only).
+
+layout_preferences_261: exit 0
+PASS: layout wiring, atomic separate persistence, density modes; 17984 independent sizing cases (not WPF runtime).
+
+track_table_262: exit 0
+PASS: track table wiring; 1029 independent window transitions, synthetic 100,000-track SQLite order and absolute index mapping (not WPF runtime).
+
+now_playing_263: exit 0
+PASS: Now Playing page static wiring, gated audio sampling, bounded lyrics requests, lifecycle and version checks.
+
+album_artist_264: exit 0
+PASS: group profile/navigation wiring; 28 filtered sort combinations across 100,002 synthetic SQLite rows; bounded 36-card pages and exact artist isolation.
+
+browse_performance_265: exit 0
+PASS: 500,004 synthetic tracks; 24 scoped sort/search combinations; bounded 200-row pages; derived index migration, legacy insertion, exact artist/album isolation, track ordering and SQLite integrity. Insert 7.28s; queries/integrity 0.25s (Python SQLite only).
+
+zaudio_video_270: exit 0
+PASS: RC3 package API names/docs, shared playback, generation guards, bounded frame copying, subtitle operations, lifecycle and fallback controls (static only).
+
+media_polish_271: exit 0
+PASS: button states, saved dock preference, active-tab/popout visibility, explicit Z Audio routing and versions (static only).
+
+playback_appearance_272: exit 0
+PASS: persistent artwork settings, 24 style visibility cases, video preservation, decode guards, mini player and responsive transport wiring (static only).
+
+artwork_manager_273: exit 0
+PASS: artwork manager wiring, local/embedded separation, bounded input and lookup, verification and cache invalidation (static checks); independent key example passed.
+
+video_workspace_274: exit 0
+PASS: video workspace source wiring, single-decoder routing, queue and fullscreen guard examples, saved preferences and resume validation (static only).
+
+visualization_275: exit 0
+PASS: PCM tap wiring, SDK API names, lifecycle guards, bounded graph rendering, preferences and version (static checks).

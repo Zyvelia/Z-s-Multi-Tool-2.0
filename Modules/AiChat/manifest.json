@@ -1,0 +1,3 @@
+{"id":"ai-chat","name":"AI Chat","category":"AI","version":"1.4.1","sdk":1,"runtime":"dotnet-wpf","entry":"ZAiChat.dll","type":"ZAiChat.AiChatModule",
+  "min_host": "6.1.1"
+}

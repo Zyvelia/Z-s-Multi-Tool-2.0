@@ -1,0 +1,95 @@
+{
+  "name": "Source preview",
+  "modules": [
+    {
+      "id": "ai-chat",
+      "name": "AI Chat",
+      "category": "AI",
+      "desc": "Local Ollama and OpenAI-compatible streaming chat.",
+      "publisher": "Source preview",
+      "latest_build": 0,
+      "releases": []
+    },
+    {
+      "id": "gaming-hub",
+      "name": "Gaming Center",
+      "category": "Gaming",
+      "desc": "Unified PC and ROM library, embedded emulation, save management and dedicated servers.",
+      "publisher": "Source preview",
+      "latest_build": 0,
+      "releases": []
+    },
+    {
+      "id": "media-player",
+      "name": "Media Center",
+      "category": "Media",
+      "desc": "Music and video library, persistent playback, integrated downloader, media queue and automation.",
+      "publisher": "Source preview",
+      "latest_build": 0,
+      "releases": []
+    },
+    {
+      "id": "notes",
+      "name": "Notes",
+      "category": "Productivity",
+      "desc": "Markdown workspace with folders, tags, pinned notes and searchable content.",
+      "publisher": "Source preview",
+      "latest_build": 0,
+      "releases": []
+    },
+    {
+      "id": "quick-send",
+      "name": "Quick Send",
+      "category": "Network",
+      "desc": "Browser-based file transfers and QR pairing.",
+      "publisher": "Source preview",
+      "latest_build": 0,
+      "releases": []
+    },
+    {
+      "id": "remote-hub",
+      "name": "Remote Hub",
+      "category": "Network",
+      "desc": "Private device pairing and remote media controls.",
+      "publisher": "Source preview",
+      "latest_build": 0,
+      "releases": []
+    },
+    {
+      "id": "secure-vault",
+      "name": "Secure Vault",
+      "category": "Security",
+      "desc": "Encrypted local passwords and TOTP authenticators.",
+      "publisher": "Source preview",
+      "latest_build": 0,
+      "releases": []
+    },
+    {
+      "id": "system-monitor",
+      "name": "System Center",
+      "category": "System",
+      "desc": "Live Windows resource monitoring, process inspection, priority, CPU affinity, profiles and optional rules.",
+      "publisher": "Source preview",
+      "latest_build": 0,
+      "releases": []
+    },
+    {
+      "id": "media-converter-studio",
+      "name": "Conversion Studio",
+      "category": "Media",
+      "desc": "Unified video, audio, image and GIF conversion, editing and batch presets.",
+      "publisher": "Source preview",
+      "latest_build": 0,
+      "releases": []
+    },
+    {
+      "id": "application-manager",
+      "name": "Application Manager",
+      "category": "System",
+      "desc": "Installed software inventory, WinGet updates and confirmed package operations.",
+      "publisher": "Source preview",
+      "latest_build": 0,
+      "releases": []
+    }
+  ]
+}

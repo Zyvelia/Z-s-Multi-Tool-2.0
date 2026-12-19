@@ -1,0 +1,19 @@
+{
+  "id": "ssh-manager",
+  "name": "Z SSH Manager",
+  "category": "Network",
+  "version": "1.6.0",
+  "sdk": 1,
+  "runtime": "dotnet-wpf",
+  "entry": "ZSshManager.dll",
+  "type": "ZSshManager.SshManagerModule",
+  "min_host": "6.1.1",
+  "dependencies": [
+    "Renci.SshNet.dll",
+    "SshNet.Agent.dll",
+    "System.Security.Cryptography.ProtectedData.dll",
+    "BouncyCastle.Cryptography.dll",
+    "Microsoft.Extensions.Logging.Abstractions.dll"
+  ],
+  "desc": "SSH connection manager with saved hosts, multi-tab interactive terminals, split views, session controls, jump hosts, Windows SSH agent authentication, SSH key generation, automatic reconnect for direct sessions, SFTP file management with transfer progress, bounded text previews, remote rename and permissions, encrypted per-user credential vault foundation, server diagnostics and port forwarding."
+}

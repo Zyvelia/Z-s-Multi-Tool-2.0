@@ -1,0 +1,25 @@
+# Emulator 2.0.0 — Unified emulation workspace
+
+Consolidation milestone from 1.8.0; this does not certify live gameplay or add consoles. Six existing embedded core integrations, artwork, input profiles, battery saves, state slots, rewind and display preferences remain. No host or SDK change. Back up your Emulator module-data directory before updating.
+
+## Library and resume
+
+The library shows game, favorite, played and cumulative session-hour counts. Open **Dashboard…** for console collections and the six most recently played games. Collection buttons apply the existing library filters. Select a recent title to jump to it. **Resume: <title>** opens the most recently played game; a missing ROM is reported rather than silently selecting another game. **Resume exit snapshot…** also appears in the selected-game panel and game context menu. An existing exit snapshot is validated by ROM identity, exact DLL hash and payload checksums, then the normal confirmation and battery backup/rollback path is used. With no exit snapshot, the game starts normally using battery data. Ordinary Play never loads an exit snapshot automatically. Under Save states, opt into saving exit snapshots; the preference is stored per library game on normal library save/session close, defaults off and survives normal updates. A core change may invalidate states. This is not crash-resume.
+
+## Save Center
+
+Select a ROM, close gameplay and open **Managed saves…**. The ROM is hashed in a background task (maximum 64 MiB). The center enumerates battery.srm, clock.rtc, their previous copies and the six managed state slots with previous copies for compatible cores. It does not validate snapshot contents or display live compatibility; opening a game and using Save states does that. Screenshots, arbitrary external saves, and historical before-state backups are not included in the collection copy; they remain in their existing folders. Use Open core save folder for access or Back up all listed saves to create a uniquely named copy in backups/collection-... with core-separated paths and inventory.json. Backup is limited to 512 MiB, 256 files, 40 MiB/file. Reparse-point directories/files are rejected. The exclusive session lock prevents concurrent embedded gameplay/setup during discovery and copying. No restore, replacement import or delete operations are provided in this release. Existing manual backup remains available. Missing ROMs must be relinked to identify their managed saves.
+
+## Core manager
+
+Play or explicit Resume with an absent core prompts for installation; after successful installation the requested local game opens automatically if it still exists and its core has not changed. Standalone Engine settings installation does not launch a game. Cancel core setup is available while downloading. Diagnostics run in the background with the session lock and inspect the cached x64 PE DLL, required exported symbol names, checksum sidecar format and matching SHA-256. They do not load DLLs, resolve dependencies, verify publisher signatures, check forwarded export validity, or exercise gameplay. New downloads are checked before replacement. Old DLL/sidecar files are staged for rollback if a replacement operation fails; an abrupt power loss between the two moves can still leave a mismatch, which verification rejects. A repair downloads the current nightly and may make old states incompatible. The official Libretro download endpoints and upstream license restrictions are unchanged; non-commercial-only cores remain marked and require appropriate permission for commercial use. Native code still runs in-process and is not sandboxed. No ROMs or native DLLs included.
+
+## Build and verification
+
+`powershell -NoProfile -ExecutionPolicy Bypass -File .\Build_ZMods.ps1 -Module emulator`
+
+Run `dotnet run --project tests/EmulatorDashboardTests` and optionally pass `-- "<trusted installed mGBA DLL>"` to exercise native export/hash inspection without loading the binary. Run the existing test projects in docs/EMULATOR_180.md and earlier milestone docs. Manual Windows acceptance: check dashboard in minimum window size; select console/favorite/recent collections; play with a core not installed, approve, cancel and retry; confirm no launch on refusal; play with existing core; enable exit snapshot, close, resume and accept/decline; confirm ordinary Play starts normally; try an incompatible state, missing ROM and corrupted DLL; back up saves for a game with multiple cores; compare original and copied files. Re-run rendering/audio, controller, artwork, pause/rewind and battery persistence tests across all six platforms. Source-contract checks are not executable C# or runtime certification. The current environment has no .NET SDK or Windows WPF runtime.
+
+## Next project
+
+App-wide Discord integration: see DISCORD_INTEGRATION_ROADMAP.md. This release makes no changes to host or SDK, and does not implement Discord. Start with an opt-in shared presence service and compatible optional module activity contract; application ID and transport eligibility must be verified.

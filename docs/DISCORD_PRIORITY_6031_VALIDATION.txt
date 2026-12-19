@@ -1,0 +1,9 @@
+check_discord_downloader_6029.py: PASS: download presence consent, source-only title, typed stages, transfer metrics, background and review lifecycle, version and SDK compatibility (static only).
+check_discord_gaming_6027.py: PASS: game-specific consent, fixed platform labels, title validation, lifetime reporting, compatibility metadata and UI wiring (static only).
+check_discord_media_6028.py: PASS: media privacy, lifecycle, timestamp wiring, MP3 embed arguments and existing artwork reader (static only).
+check_discord_presence_6025.py: PASS: opt-in, local IPC bounds, privacy allowlist, SDK lifecycle, settings wiring and shutdown (static only).
+check_discord_priority_6031.py: PASS: configurable ordering, manual arbitration, privacy gates, fallback, UI and compatibility wiring (static only).
+check_discord_privacy_6026.py: PASS: per-module mask, privacy precedence, idle policy, test bounds, diagnostics and settings wiring (static only).
+check_discord_utilities_6030.py: PASS: typed utility stages, consent, lifecycle, stable lease order, XAML wiring and packaging (static only).
+
+7/7 static checks passed. Runtime tests added, not executed: .NET SDK unavailable. Windows compilation and live Discord IPC not verified. All Modules/ and ZModuleSdk/ files byte-identical to v6.0.30. No original files removed.

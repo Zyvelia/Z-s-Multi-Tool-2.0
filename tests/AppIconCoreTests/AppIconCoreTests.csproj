@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Modules/ApplicationManager/LocalAppIcons.cs" Link="LocalAppIcons.cs"/>
+    <Compile Include="../../Modules/ApplicationManager/AppInventory.cs" Link="AppInventory.cs"/>
+    <Compile Include="../../Modules/ApplicationManager/SoftwareStore.cs" Link="SoftwareStore.cs"/>
+    <Compile Include="../../Modules/ApplicationManager/WingetCatalog.cs" Link="WingetCatalog.cs"/>
+  </ItemGroup>
+</Project>

@@ -1,0 +1,8 @@
+# Windows verification — System Monitor 1.1.0
+
+1. Build host and system-monitor; import the new package and reopen. Confirm 1.1.0 title. Test normal, minimum and maximized sizes at 100%, 125%, 150% scaling.
+2. Open Processes directly from navigation without scrolling; verify grid uses remaining space. Filter, sort, select a running process, observe CPU and working-set charts for several readings. Select another process; history resets. Close selected process normally, verify selection clears. Filter selected process out; verify history clears. Protected/unavailable metrics must be dashes. No termination action exists.
+3. Change refresh to 2 and 5 seconds; verify updates and sample counts. Pause/resume: baseline reset, no fabricated CPU reading. Minimize and restore; no new local samples while minimized except one already in flight. Leave Processes and return; baseline may take two samples to populate CPU.
+4. Check Storage capacity with Explorer; Network receive/send rates with activity; graphs use adaptive scales. NVIDIA checkbox disabled by default; test enabling on supported hardware, unavailable on other systems, disabling, and closing during driver query.
+5. Compact mode: aggregate view only, always on top; restore prior page and full size. Export aggregate CSV (up to 120 rows, blank unavailable fields). Close monitor and reopen; close host during sampling.
+6. Run existing SYSTEM_MONITOR_SMOKE_TEST.md and mobile Live Server hardware checks; verify device permissions still enforced and no process names or start times sent to mobile. Run ZMT.bat option 7 for Windows build/test verification.

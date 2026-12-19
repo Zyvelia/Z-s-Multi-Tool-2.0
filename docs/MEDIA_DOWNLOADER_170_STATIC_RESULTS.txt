@@ -1,0 +1,10 @@
+PASS: downloader manifest, automatic build discovery, bounded queue, argument isolation, dependencies, progress and cancellation wiring (static only).
+PASS: quick format controls, resolved titles, queue prioritization and output location wiring.
+PASS: 1.1.0 static scheduler, cancellation, persistence, per-job options, retry, history, isolation and search wiring
+PASS: fixed sources, digest-before-execution, bounded downloads/extraction, immutable slots, rollback, setup UI, cancellation (static only).
+PASS: bounded inspection process, exact-format argument and filename validation, per-job persistence and studio wiring (static only).
+PASS: collection scan bounds, saved presets, watcher gating, archive validation, and queue integration (static only).
+PASS: inventory bounds, cancellable scans/hash, copy safeguards, blocked queue state and filter integration (static only).
+PASS: versions, shared local protocol, supported extensions, opt-in completion events, automatic import guards, deduplicated queue, save-before-ack, manual playback confirmation (static only).
+PASS: automation opt-in, manual isolation, local time window, daily cap, rate, disk preflight, retries, schedule persistence, source rules and queue-before-catalog checks (static only).
+PASS: saved routing and recovery policy, coalesced transport wiring, guarded fallback lifecycle, diagnostics and original SDK integrity (static only).

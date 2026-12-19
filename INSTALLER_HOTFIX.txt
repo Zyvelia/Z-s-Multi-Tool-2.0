@@ -1,0 +1,16 @@
+ZMT 6.0.24 — installer path hotfix
+
+Extract this ZIP directly into a short, fresh folder such as C:\ZMT.
+The ZIP has no additional top-level project directory.
+ZMT.bat, Installer, Modules and ZMultiTool must sit together.
+If C: is not writable, use a short writable directory on another drive.
+Run ZMT.bat and select 4 to publish the client and compile the installer.
+The launcher checks the installer script and icon, the published EXE,
+and long published paths before invoking ISCC from the Installer directory.
+The generated installer should appear in Dist.
+
+The reported error does not identify which path was missing. The shorter
+layout and preflight checks address likely path-related causes; Windows/Inno
+Setup compilation has not been run in the build environment.
+No module source, signing key settings or client version has changed.
+Media Player's previous Thickness compile fix is retained.

@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>1.1.1</Version><AssemblyName>ZQuickSend</AssemblyName><CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies></PropertyGroup>
+  <ItemGroup><ProjectReference Include="../../ZModuleSdk/ZModuleSdk.csproj" Private="false"/><PackageReference Include="QRCoder" Version="1.7.0"/><EmbeddedResource Include="Browser.html" LogicalName="ZQuickSend.Browser.html"/></ItemGroup>
+</Project>

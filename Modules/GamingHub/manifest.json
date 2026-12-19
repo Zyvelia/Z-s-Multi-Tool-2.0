@@ -1,0 +1,19 @@
+{
+  "id": "gaming-hub",
+  "name": "Gaming Center",
+  "category": "Gaming",
+  "desc": "Smart Gaming Library, dedicated game profiles, wishlist, completion tracking, configuration profiles, dependency diagnostics, performance history, process benchmarks and graphics presets, alongside PC and Retro libraries.",
+  "version": "2.4.1",
+  "sdk": 1,
+  "runtime": "dotnet-wpf",
+  "entry": "ZGamingHub.dll",
+  "type": "ZGamingHub.GamingHubModule",
+  "min_host": "6.1.44",
+  "required_capabilities": [
+    "session-context",
+    "background-work",
+    "discord-game-presence-v1",
+    "workspace"
+  ],
+  "description": "Gaming Hub 2.4.1 adds a persistent gaming intelligence suite with game profiles, wishlist, completion tracking, launch configuration profiles, dependency checks, process performance history, process benchmarks and per-game graphics presets. Retro Gaming artwork and its safer download handling remain included."
+}

@@ -1,0 +1,10 @@
+{
+  "id": "remote-hub",
+  "name": "Remote Hub",
+  "category": "Network",
+  "version": "1.2.2",
+  "sdk": 1,
+  "runtime": "dotnet-wpf",
+  "entry": "ZRemoteHub.dll",
+  "type": "ZRemoteHub.RemoteHubModule"
+}

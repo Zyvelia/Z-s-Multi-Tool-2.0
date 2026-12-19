@@ -1,0 +1,11 @@
+const assert=require('node:assert/strict');const fs=require('node:fs');const vm=require('node:vm');const path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../Modules/RemoteHub/Browser.html'),'utf8');
+const api=html.match(/async function api\([^\n]+/)[0];
+let abort,cleared=0,signal;
+const context=vm.createContext({AbortController,secret:'token',setTimeout:(fn,ms)=>{assert.equal(ms,10000);abort=fn;return 1;},clearTimeout:()=>{cleared++;},fetch:async(p,o)=>{signal=o.signal;assert.equal(o.redirect,'error');assert.equal(o.headers.Authorization,'Bearer token');return {ok:true,json:async()=>({ok:true})};}});
+(async()=>{assert.equal((await vm.runInContext(api+";api('/status')",context)).ok,true);assert.equal(cleared,1);assert.equal(signal.aborted,false);
+context.fetch=async(p,o)=>new Promise((resolve,reject)=>{o.signal.addEventListener('abort',()=>reject(Error('aborted')));abort();});
+await assert.rejects(vm.runInContext("api('/status')",context),/aborted/);assert.equal(cleared,2);
+context.fetch=async(p,o)=>({ok:true,json:async()=>{abort();throw Error('body aborted');}});
+await assert.rejects(vm.runInContext("api('/status')",context),/body aborted/);assert.equal(cleared,3);
+console.log('PASS: browser fallback works without AbortSignal.timeout; request and body cancellation clear timer.');})().catch(e=>{console.error(e);process.exitCode=1;});
