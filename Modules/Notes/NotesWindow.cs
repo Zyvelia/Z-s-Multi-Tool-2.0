@@ -11,7 +11,7 @@ using ZModuleSdk;
 namespace ZNotes;
 internal sealed partial class NotesWindow : UserControl {
  static SolidColorBrush B(string s)=>new((Color)ColorConverter.ConvertFromString(s));
- static readonly Brush Bg=B("#100D17"),Panel=B("#191525"),Field=B("#221B30"),Line=B("#433453"),Ink=B("#F3EDF9"),Muted=B("#B3A8C2"); static SolidColorBrush Accent=B("#BCA0FF");
+ static readonly Brush Bg=B("#09070C"),Panel=B("#1D131D"),Field=B("#281925"),Line=B("#4E2B41"),Ink=B("#FFF6FB"),Muted=B("#D2BCCD"); static SolidColorBrush Accent=B("#FF75B8");
  static readonly string DataDir=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"ZMultiTool","module-data","notes");
  readonly NotesTemplates templates=new(Path.Combine(DataDir,"templates.json"));
  readonly NoteStore store=new(Path.Combine(DataDir,"notes.json")); readonly NotesJournal journal=new(DataDir);
@@ -27,7 +27,7 @@ internal sealed partial class NotesWindow : UserControl {
  var root=new DockPanel{Margin=new Thickness(8)};Content=root;
  var header=new DockPanel{LastChildFill=true};var headerCard=Card(header);headerCard.Margin=new Thickness(4,0,4,4);DockPanel.SetDock(headerCard,Dock.Top);root.Children.Add(headerCard);
  var buttons=new WrapPanel{VerticalAlignment=VerticalAlignment.Center};headerToolbar=buttons;DockPanel.SetDock(buttons,Dock.Right);header.Children.Add(buttons);focusButton=Btn("Focus",ToggleFocus);toolbarItems["Library"]=Btn("Library",ToggleNav);toolbarItems["Focus"]=focusButton;toolbarItems["Search all"]=Btn("Search all",ShowGlobalSearch);toolbarItems["New note"]=Btn("+ New note",New);toolbarItems["Boards"]=Btn("Boards",ShowKanban);toolbarItems["Calendar"]=Btn("Calendar",ShowCalendar);toolbarItems["Snippets"]=Btn("Snippets",ShowSnippets);toolbarItems["Save"]=Btn("Save  Ctrl+S",Save);toolbarItems["More tools"]=MenuButton("More tools",("Templates",Templates),("Quick capture",QuickCapture),("Quick switch",QuickSwitch),("Graph",ShowGraph),("History",History),("Settings",ShowSettings),("Import .md",Import),("Manage attachments",ManageAttachments),("Export .md",Export),("Duplicate note",Duplicate),("Save as template",SaveAsTemplate),("Recover drafts",RecoverDrafts),("Reopen closed tab",ReopenTab),("Close current tab",()=>CloseTab(selected?.Id)),("Delete",Delete));ApplyToolbarLayout();
- var brand=new StackPanel{VerticalAlignment=VerticalAlignment.Center};Add(brand,T("Z / PRODUCTIVITY · 2.9.0",10,Accent),T("Notes",24,Ink),T("Your local Markdown workspace",11,Muted));header.Children.Add(brand);
+ var brand=new StackPanel{VerticalAlignment=VerticalAlignment.Center};Add(brand,T("ZMT  /  PRODUCTIVITY · 2.9.0",10,Accent),ZyStyle.Title(T("Notes",24,Ink),ZyStyle.Notes),T("Your local Markdown workspace",11,Muted));header.Children.Add(brand);
  var footer=new DockPanel{Margin=new Thickness(4,5,4,0)};DockPanel.SetDock(footer,Dock.Bottom);root.Children.Add(footer);noteStats.Foreground=Muted;noteStats.FontSize=12;DockPanel.SetDock(noteStats,Dock.Right);footer.Children.Add(noteStats);footer.Children.Add(status);
  tabScroll.Content=tabStrip;tabScroll.Margin=new Thickness(4,0,4,4);DockPanel.SetDock(tabScroll,Dock.Top);root.Children.Add(tabScroll);
  var main=new Grid();main.ColumnDefinitions.Add(navCol);main.ColumnDefinitions.Add(navDivider);main.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star)});root.Children.Add(main);

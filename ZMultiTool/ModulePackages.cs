@@ -48,6 +48,13 @@ internal sealed class ModulePackages
     internal ModulePackages(string dataDir,Func<string,bool>? requiresRestart=null){root=Path.Combine(dataDir,"native-modules");this.requiresRestart=requiresRestart;}
     private void RequireWritable(string id){if(requiresRestart?.Invoke(id)==true)throw new InvalidOperationException("Restart ZMT before changing executable files for "+id+".");}
     internal static bool ValidId(string id)=>Regex.IsMatch(id,@"\A[a-z0-9][a-z0-9-]{0,63}\z")&&!Regex.IsMatch(id,@"\A(?:all|con|prn|aux|nul|com[0-9]|lpt[0-9])\z");
+    internal static string CurrentId(string id)=>id switch {
+        "emulator" or "game-server-manager"=>"gaming-hub",
+        "process-commander"=>"system-monitor",
+        "image-studio"=>"media-converter-studio",
+        "media-downloader"=>"media-player",
+        _=>id
+    };
     internal static void RequireId(string id){if(!ValidId(id))throw new InvalidDataException("Invalid native module ID.");}
     internal static PackageRule Rule(string id)=>Rules.SingleOrDefault(r=>r.Id==id)??throw new InvalidDataException("Unknown legacy module ID.");
     private static bool ValidDll(string name)=>Regex.IsMatch(name,@"\A[A-Za-z0-9_][A-Za-z0-9_.-]{0,119}\.dll\z",RegexOptions.IgnoreCase)&&!name.Contains("..")&&!Regex.IsMatch(name,@"\A(?:con|prn|aux|nul|com[0-9]|lpt[0-9])\.",RegexOptions.IgnoreCase)&&!string.Equals(name,"ZModuleSdk.dll",StringComparison.OrdinalIgnoreCase)&&!string.Equals(name,"ZMultiTool.dll",StringComparison.OrdinalIgnoreCase);
@@ -128,7 +135,9 @@ internal sealed class ModulePackages
         var names=new HashSet<string>(StringComparer.OrdinalIgnoreCase);long total=0;foreach(var e in zip.Entries){if(!names.Add(e.FullName)||e.Length<0||e.Length>Limit||((e.ExternalAttributes>>16)&0xF000)==0xA000||(e.ExternalAttributes&0x400)!=0)throw new InvalidDataException("Duplicate, invalid or linked ZIP entry.");total+=e.Length;if(total>Limit)throw new InvalidDataException("Unpacked package exceeds 64 MiB.");}
         var manifest=zip.GetEntry("manifest.json")??throw new InvalidDataException("Missing manifest.json.");if(manifest.Length>65536)throw new InvalidDataException("Manifest too large.");
         string stage=Temp();Directory.CreateDirectory(stage);
-        try{CopyEntry(manifest,Path.Combine(stage,"manifest.json"),65536);using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(stage,"manifest.json")));var j=doc.RootElement;Unique(j);if(!j.TryGetProperty("package_format",out var fmt)||fmt.GetString()!=Format)throw new InvalidDataException("Legacy Python ZMod or unsupported package format. Use native C# packages only.");var r=ManifestRule(j);var version=CheckManifest(j,r,true);var hashes=Hashes(j,r);
+        try{CopyEntry(manifest,Path.Combine(stage,"manifest.json"),65536);using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(stage,"manifest.json")));var j=doc.RootElement;Unique(j);if(!j.TryGetProperty("package_format",out var fmt)||fmt.GetString()!=Format)throw new InvalidDataException("Legacy Python ZMod or unsupported package format. Use native C# packages only.");var r=ManifestRule(j);
+            if(CurrentId(r.Id)!=r.Id)throw new InvalidDataException($"This module is now included in {CurrentId(r.Id)}. Import that package instead.");
+            var version=CheckManifest(j,r,true);var hashes=Hashes(j,r);
             var expected=r.Files.Select(f=>"payload/"+f).Append("manifest.json").ToHashSet(StringComparer.Ordinal);if(zip.Entries.Count!=expected.Count||zip.Entries.Any(e=>!expected.Contains(e.FullName)))throw new InvalidDataException("Unexpected package contents (only declared DLLs are accepted).");
             foreach(var f in r.Files){var dest=Path.Combine(stage,f);CopyEntry(zip.GetEntry("payload/"+f)!,dest,Limit);if(!string.Equals(HashFile(dest),hashes[f],StringComparison.OrdinalIgnoreCase))throw new InvalidDataException("SHA-256 mismatch: "+f);}
             ValidateDirectory(stage,r);return new Prepared(r,version,digest,stage);

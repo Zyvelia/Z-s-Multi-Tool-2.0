@@ -36,21 +36,21 @@ public sealed class ModuleEntry
     [JsonIgnore] public bool Installed {get;set;}
     [JsonIgnore] public string DisplayVersion {get;set;} = "";
     [JsonIgnore] public string CardSubtitle => Category+(DisplayVersion.Length==0?"":" · v"+DisplayVersion);
-    [JsonIgnore] public string FavoriteGlyph => Favorite ? "★" : "☆";
-    [JsonIgnore] public string ActionLabel => Installed ? "▷  Open module" : "View details  →";
+    [JsonIgnore] public string FavoriteGlyph => Favorite ? "♥" : "♡";
+    [JsonIgnore] public string ActionLabel => Installed ? "Open  ↗" : "View details  →";
     [JsonIgnore] public string Glyph => Category switch { "AI"=>"\uE99A", "Gaming"=>"\uE7FC", "Media"=>"\uE8D6", "Security"=>"\uE72E", "Files"=>"\uE8B7", "Network"=>Name=="Quick Send"?"\uE724":"\uE7F4", "System"=>"\uE9D9", "Design"=>"\uE790", _=>"\uE8B9" };
     internal static string? SharedAccent {get;set;}
     internal static string SurfaceStyle {get;set;} = "Glass";
-    [JsonIgnore] public string IconColor => SharedAccent ?? (Category switch { "AI"=>"#CE99FF", "Gaming"=>"#FF78CD", "Media"=>"#87C0FF", "Security"=>"#FFD08A", "Network"=>Name=="Quick Send"?"#4DEBE7":"#72C6FF", "Files"=>"#8CE8C4", _=>"#C3A5FF" });
+    [JsonIgnore] public string IconColor => SharedAccent ?? (Category switch { "AI"=>"#DFA6FF", "Gaming"=>"#FF70AE", "Media"=>"#FF93BE", "Security"=>"#FFA6A2", "Network"=>Name=="Quick Send"?"#EC9EDD":"#E29FEB", "Files"=>"#FFB4CF", _=>"#FB92B5" });
     [JsonIgnore] public Color GlowColor => (Color)ColorConverter.ConvertFromString(IconColor);
-    [JsonIgnore] public Brush IconBackground => Gradient(75,15);
+    [JsonIgnore] public Brush IconBackground => Gradient(54,12);
     [JsonIgnore] public Brush IconHighlight => Gradient(100,0);
     [JsonIgnore] public Brush IconBorder => Tint((byte)(SurfaceStyle=="Neon"?220:150));
     [JsonIgnore] public Brush WaveBrush => Gradient(0,100);
     private Brush Gradient(byte a,byte b) {var c=GlowColor;var brush=new LinearGradientBrush(Color.FromArgb(a,c.R,c.G,c.B),Color.FromArgb(b,c.R,c.G,c.B),new Point(0,0),new Point(1,1));brush.Freeze();return brush;}
-    [JsonIgnore] public Brush CardBorder => Tint(90);
+    [JsonIgnore] public Brush CardBorder => Tint(47);
     [JsonIgnore] public Brush CardBackground => new SolidColorBrush(SurfaceStyle=="AMOLED"?Colors.Black:SurfaceStyle=="Minimal"?Color.FromRgb(20,19,25):Color.FromRgb(17,13,23));
-    [JsonIgnore] public Brush AmbientBackground => new RadialGradientBrush(Color.FromArgb(70,GlowColor.R,GlowColor.G,GlowColor.B),Color.FromArgb(0,GlowColor.R,GlowColor.G,GlowColor.B)) { Center=new Point(.9,.95), GradientOrigin=new Point(.95,.95), RadiusX=.95,RadiusY=1.0 };
+    [JsonIgnore] public Brush AmbientBackground => new RadialGradientBrush(Color.FromArgb(42,GlowColor.R,GlowColor.G,GlowColor.B),Color.FromArgb(0,GlowColor.R,GlowColor.G,GlowColor.B)) { Center=new Point(.9,.95), GradientOrigin=new Point(.95,.95), RadiusX=.95,RadiusY=1.0 };
     [JsonIgnore] public Brush ActionBackground => Gradient(10,SurfaceStyle=="Neon"?(byte)65:(byte)30);
     [JsonIgnore] public Geometry IconGeometry => Geometry.Parse(Category switch {
         "AI" => "M5,7 L19,7 Q21,7 21,9 L21,17 Q21,19 19,19 L5,19 Q3,19 3,17 L3,9 Q3,7 5,7 Z M12,3 L12,7 M9,12 L9,14 M15,12 L15,14 M3,12 L1,12 M21,12 L23,12 M9,17 L15,17",
@@ -67,7 +67,7 @@ public sealed class ModuleEntry
 }
 public sealed class Preferences
 {
-    public string Accent {get;set;} = "Orbit";
+    public string Accent {get;set;} = "ZyVelia";
     public string ClientReleaseRepository {get;set;} = "Zyvelia/Z-s-Multi-Tool-2.0";
     public string Source {get;set;} = MainWindow.OfficialCatalogUrl;
     public string LiveAddress {get;set;} = "127.0.0.1";
@@ -79,8 +79,10 @@ public sealed class Preferences
     public bool Compact {get;set;}
     public bool Spacious {get;set;}
     public string CardStyle {get;set;} = "Glass";
-    public string Backdrop {get;set;} = "Orbit";
+    public string Backdrop {get;set;} = "Gradient";
     public string GlassTint {get;set;} = "";
+    public int AlbumMask {get;set;} = 1;
+    public int HomeScene {get;set;}
     public double GlassStrength {get;set;} = .55;
     public bool Waves {get;set;} = true;
     public bool Mono {get;set;}
@@ -135,7 +137,7 @@ public partial class MainWindow : Window
     private string CacheFile => Path.Combine(dataDir, "cache", "catalog.cache.json");
     private readonly NativeModules native;
     private readonly ModulePackages packages;
-    public MainWindow() { native=new NativeModules(dataDir); packages=new ModulePackages(dataDir,native.RequiresRestart); InitializeComponent(); Title="Z's Multi Tool · "+App.ClientVersion; ClientVersionLabel.Text="C# EDITION   /   v"+App.ClientVersion; centerView=new TaskCenterView(taskCenter); TaskCenterContent.Content=centerView; searchTimer.Tick+=(_,__)=>{searchTimer.Stop();if(ready&&!workspaceClosing)RefreshCards();}; WorkspaceTabs.SelectionChanged+=WorkspaceSelectionChanged; native.StateChanged+=(_,__)=>{if(workspaceClosing||Dispatcher.HasShutdownStarted)return;if(Dispatcher.CheckAccess()){RefreshDock();if(liveServer!=null)liveServer.SetMusicPermissions(native.HasRemoteMusic,LiveShareStream.IsChecked==true,LiveShareControl.IsChecked==true);}else Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>{if(!workspaceClosing){RefreshDock();if(liveServer!=null)liveServer.SetMusicPermissions(native.HasRemoteMusic,LiveShareStream.IsChecked==true,LiveShareControl.IsChecked==true);}}));}; Closing+=(_,e)=>{if(PackageSessionOpen||taskCenter.Summary().Active>0){e.Cancel=true;MessageBox.Show(this,"Close the online marketplace and finish or cancel active tasks before exiting.","Active operations");return;}if(!native.CanClose(this)){e.Cancel=true;return;}if(!taskCenter.TryStop()){e.Cancel=true;MessageBox.Show(this,"Finish or cancel active tasks before exiting.","Active operations");return;}workspaceClosing=true;taskCenter.ModuleNotice-=OnDiscordModuleNotice;discordWebhook.Dispose();discordPresence.Dispose();meterTimer.Stop();centerTimer.Stop();searchTimer.Stop();performanceWindow?.Close();try{StopLive();}catch(Exception ex){App.WriteDiagnostic("Live Server shutdown",ex);}finally{native.Dispose();}}; }
+    public MainWindow() { native=new NativeModules(dataDir); packages=new ModulePackages(dataDir,native.RequiresRestart); InitializeComponent(); Title="ZMT · "+App.ClientVersion; ClientVersionLabel.Text="MULTI TOOL   /   v"+App.ClientVersion; centerView=new TaskCenterView(taskCenter); TaskCenterContent.Content=centerView; searchTimer.Tick+=(_,__)=>{searchTimer.Stop();if(ready&&!workspaceClosing)RefreshCards();}; WorkspaceTabs.SelectionChanged+=WorkspaceSelectionChanged; native.StateChanged+=(_,__)=>{if(workspaceClosing||Dispatcher.HasShutdownStarted)return;if(Dispatcher.CheckAccess()){RefreshDock();if(liveServer!=null)liveServer.SetMusicPermissions(native.HasRemoteMusic,LiveShareStream.IsChecked==true,LiveShareControl.IsChecked==true);}else Dispatcher.BeginInvoke(DispatcherPriority.Background,new Action(()=>{if(!workspaceClosing){RefreshDock();if(liveServer!=null)liveServer.SetMusicPermissions(native.HasRemoteMusic,LiveShareStream.IsChecked==true,LiveShareControl.IsChecked==true);}}));}; Closing+=(_,e)=>{if(PackageSessionOpen||taskCenter.Summary().Active>0){e.Cancel=true;MessageBox.Show(this,"Close the online marketplace and finish or cancel active tasks before exiting.","Active operations");return;}if(!native.CanClose(this)){e.Cancel=true;return;}if(!taskCenter.TryStop()){e.Cancel=true;MessageBox.Show(this,"Finish or cancel active tasks before exiting.","Active operations");return;}workspaceClosing=true;taskCenter.ModuleNotice-=OnDiscordModuleNotice;discordWebhook.Dispose();discordPresence.Dispose();meterTimer.Stop();centerTimer.Stop();searchTimer.Stop();performanceWindow?.Close();try{StopLive();}catch(Exception ex){App.WriteDiagnostic("Live Server shutdown",ex);}finally{native.Dispose();}}; }
     private void WindowLoaded(object sender, RoutedEventArgs e)
     {
         if (ready) return;
@@ -148,7 +150,7 @@ public partial class MainWindow : Window
         ActivityList.ItemsSource = activity; PolishTopNav(); SyncVisualControls(); ApplyVisuals(); ApplyRail();
         try { if(File.Exists(CacheFile)) SetCatalog(ReadLocal(CacheFile), "Cached index"); else ClearCatalog(); }
         catch(Exception ex) { ClearCatalog(); catalogConnection="Cached catalog ignored: "+ex.Message;UpdateMarketplaceConnection();Log("Cached catalog ignored: " + ex.Message); }
-        ready=true; InitializeDiscord(); InitializeLiveServer(); AppearancePreview.ItemsSource=new[]{themeExample}; ShowPage("Home"); startupMilliseconds=startupClock.ElapsedMilliseconds; App.WriteDiagnostic($"Workspace initialized in {startupMilliseconds} ms"); Activated+=(_,__)=>RefreshRecentGames(); RefreshMeters(); meterTimer.Tick+=(_,__)=>RefreshMeters(); meterTimer.Start(); centerTimer.Tick+=(_,__)=>{RefreshTaskCenter();RefreshDiscordSettings();}; centerTimer.Start(); Closed+=(_,__)=>{meterTimer.Stop();centerTimer.Stop();searchTimer.Stop();}; MainScroll.SizeChanged += (_,__) => UpdateDensity();
+        ready=true; StartHome(); InitializeDiscord(); InitializeLiveServer(); AppearancePreview.ItemsSource=new[]{themeExample}; ShowPage("Home"); startupMilliseconds=startupClock.ElapsedMilliseconds; App.WriteDiagnostic($"Workspace initialized in {startupMilliseconds} ms"); Activated+=(_,__)=>RefreshRecentGames(); RefreshMeters(); meterTimer.Tick+=(_,__)=>RefreshMeters(); meterTimer.Start(); centerTimer.Tick+=(_,__)=>{RefreshTaskCenter();RefreshDiscordSettings();}; centerTimer.Start(); Closed+=(_,__)=>{meterTimer.Stop();centerTimer.Stop();searchTimer.Stop();}; MainScroll.SizeChanged += (_,__) => UpdateDensity();
         if(repairedSource)SavePreferences();
         if(!App.SafeMode)Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle,new Action(async ()=>{if(workspaceClosing)return;if(firstLaunch)ShowFirstLaunch();if(!workspaceClosing){var resume=App.TakeManagementRequest();if(resume!=null){if(resume.Value.Operation=="online")ShowFreshUpdate(resume.Value.Id);else ShowLocalManager(resume.Value.Id,resume.Value.Operation);}if(!workspaceClosing){StartSoftwareBackgroundChecks();await AutoRefreshCatalog();}}}));
         if(startupWarning != null) Log(startupWarning); else Log(App.SafeMode?"Safe mode: software rendering, artwork and motion disabled.":"C# client ready. Local and signed online packages enabled.");
@@ -193,6 +195,7 @@ public partial class MainWindow : Window
     private void Navigate(object sender,RoutedEventArgs e) { if(sender is Button b && b.Tag is string tag) ShowPage(tag); }
     private void ShowPage(string next)
     {
+        SetHome(next=="Home");
         searchTimer.Stop();
         if(next=="Appearance"&&DesignGallery.Content==null)DesignGallery.Content=ModuleDesignGallery.Create(this);
         LockHiddenWorkspace(null);WorkspaceHost.Visibility=Visibility.Collapsed;UpdateMediaDockVisibility();MainScroll.Visibility=Visibility.Visible;bool changed=page!=next; page=next; category="All"; selectedCollection=null; ApplyWorkspaceSections(); HomePanel.Visibility=page=="Home"?Visibility.Visible:Visibility.Collapsed;
@@ -229,6 +232,7 @@ public partial class MainWindow : Window
         var workspace=actual.ToList(); workspaceInventory=workspace;
         if(home){var byId=workspace.GroupBy(m=>m.Id).ToDictionary(g=>g.Key,g=>g.First());workspace=WorkspaceLayouts.Ordered(Layout,byId.Keys).Select(id=>byId[id]).Where(m=>!Layout.Hidden.Contains(m.Id)).ToList();}
         if(home&&Layout.PinnedOnly)workspace=workspace.Where(m=>Layout.Shortcuts.Contains(m.Id)).ToList();
+        if(home)UpdateHome(workspace);
         WorkspaceExtras(home?workspace:new List<ModuleEntry>());
         InstalledCount.Text=$"{actual.Count} installed tools";
         IEnumerable<ModuleEntry> query=installed?actual:home?workspace:favorites?actual.Where(m=>prefs.Favorites.Contains(m.Id)):entries.Select(m=>actualById.GetValueOrDefault(m.Id)??m).Concat(actual.Where(a=>!catalogIds.Contains(a.Id)));
@@ -327,25 +331,37 @@ public partial class MainWindow : Window
         ApplyWorkspaceSections();
         BannerArt.Visibility=prefs.ShowArtwork&&!App.SafeMode?Visibility.Visible:Visibility.Collapsed;
         RailArt.Visibility=prefs.ShowArtwork&&!prefs.RailCollapsed&&!App.SafeMode?Visibility.Visible:Visibility.Collapsed;
-        BannerFrame.MinHeight=prefs.CompactBanner?106:120;
-        BannerArt.Height=prefs.CompactBanner?106:120;
+        BannerFrame.MinHeight=prefs.CompactBanner?76:94;
+        BannerArt.Height=BannerFrame.MinHeight;
         UpdateMediaDockVisibility();
-        var baseColor=style=="AMOLED"?Colors.Black:Color.FromRgb(9,8,14);
+        var baseColor=style=="AMOLED"?Colors.Black:Color.FromRgb(9,7,12);
         var accent=((SolidColorBrush)FindResource("Accent")).Color;
         var tint=TryGlassColor(prefs.GlassTint,out var custom)?custom:accent;
         var strength=decorated&&prefs.Glass?Math.Clamp(double.IsFinite(prefs.GlassStrength)?prefs.GlassStrength:.55,0,1):0;
         Color Mix(byte r,byte g,byte b,double amount)=>Color.FromRgb((byte)(r*(1-amount)+tint.R*amount),(byte)(g*(1-amount)+tint.G*amount),(byte)(b*(1-amount)+tint.B*amount));
-        res["Panel"]=new SolidColorBrush(Mix(22,19,30,strength*.13));res["Side"]=new SolidColorBrush(Mix(15,13,24,strength*.11));res["BorderBrush"]=new SolidColorBrush(Mix(48,42,63,strength*.22));
+        res["Panel"]=new SolidColorBrush(Mix(26,17,26,strength*.07));res["Side"]=new SolidColorBrush(Mix(15,10,16,strength*.06));res["BorderBrush"]=new SolidColorBrush(Mix(54,33,48,strength*.12));
         Color Alpha(Color c,byte a)=>Color.FromArgb(a,c.R,c.G,c.B);
         var glass=decorated&&prefs.Glass;
-        res["CatalogGlass"]=style=="AMOLED"?(Brush)new SolidColorBrush(Colors.Black):!glass?new SolidColorBrush(Color.FromRgb(20,19,25)):new LinearGradientBrush(Alpha(Mix(22,18,32,strength*.19),226),Alpha(Mix(12,10,20,strength*.08),245),new Point(0,0),new Point(1,1));
-        res["HeaderGlass"]=new LinearGradientBrush(Alpha(Mix(24,20,34,strength*.28),glass?(byte)235:(byte)255),Color.FromRgb(13,11,21),new Point(0,0),new Point(1,1));
-        res["WorkspaceBackdrop"]=prefs.Backdrop=="Solid"||App.SafeMode||style=="AMOLED"?(Brush)new SolidColorBrush(baseColor):new RadialGradientBrush(Color.FromRgb((byte)(14+accent.R/12),(byte)(10+accent.G/12),(byte)(19+accent.B/12)),baseColor){Center=new Point(.8,.18),GradientOrigin=new Point(.8,.18),RadiusX=.85,RadiusY=.85};
+        // Keep foreground content fully opaque. Only the backing layers transmit light.
+        var pane = new LinearGradientBrush { StartPoint=new Point(.22,0), EndPoint=new Point(.43,1) };
+        byte density=(byte)(211-120*strength);
+        pane.GradientStops.Add(new GradientStop(Alpha(Mix(62,35,53,strength*.055),density),0));
+        pane.GradientStops.Add(new GradientStop(Alpha(Mix(34,21,32,strength*.04),density),.14));
+        pane.GradientStops.Add(new GradientStop(Alpha(Mix(20,14,22,strength*.028),(byte)(density+10)),.56));
+        pane.GradientStops.Add(new GradientStop(Alpha(Mix(17,11,18,strength*.022),(byte)(density+33)),1));
+        pane.Freeze();
+        res["CatalogGlass"]=glass?(Brush)pane:new SolidColorBrush(style=="AMOLED"?Colors.Black:Color.FromRgb(20,19,25));
+        res["HeaderGlass"]=glass?(Brush)pane:new SolidColorBrush(Color.FromRgb(16,11,17));
+        res["PaneEdge"]=glass?(Brush)new LinearGradientBrush(Color.FromArgb(78,255,185,222),Color.FromArgb(28,242,146,196),new Point(0,0),new Point(.17,.8)):(Brush)res["BorderBrush"];
+        res["GlassLights"]=glass&&prefs.Backdrop=="Gradient"?Visibility.Visible:Visibility.Collapsed;
+        res["ReflectionOpacity"]=glass?.35+.6*strength:0d;
+        WorkspaceWallpaper.Effect=glass?new System.Windows.Media.Effects.BlurEffect { Radius=18*strength }:null;
+        res["WorkspaceBackdrop"]=prefs.Backdrop=="Solid"||App.SafeMode||style=="AMOLED"?(Brush)new SolidColorBrush(baseColor):new RadialGradientBrush(Color.FromRgb((byte)(25+accent.R/10),(byte)(8+accent.G/16),(byte)(17+accent.B/14)),baseColor){Center=new Point(.8,.18),GradientOrigin=new Point(.8,.18),RadiusX=.85,RadiusY=.85};
         if(prefs.Backdrop=="Wallpaper"&&!App.SafeMode&&!wallpaperAttempted){wallpaperAttempted=true;try{if(File.Exists(WallpaperFile))wallpaper=ReadWallpaper(WallpaperFile);}catch(Exception ex){App.WriteDiagnostic("Wallpaper unavailable",ex);}}
         var builtIn=prefs.Backdrop is "Orbit" or "Aurora" or "Nebula" or "Prism";
         if(!App.SafeMode&&style!="AMOLED"&&builtIn){try{if(loadedBackdrop!=prefs.Backdrop){builtInWallpaper=Branding.Load("background-"+prefs.Backdrop.ToLowerInvariant()+".jpg");loadedBackdrop=prefs.Backdrop;}}catch(Exception ex){builtInWallpaper=null;loadedBackdrop=null;App.WriteDiagnostic("Background unavailable",ex);}}
         WorkspaceWallpaper.Source=App.SafeMode||style=="AMOLED"?null:builtIn?builtInWallpaper:prefs.Backdrop=="Wallpaper"?wallpaper:null;
-        WorkspaceWallpaper.Opacity=builtIn?.85:.22;
+        WorkspaceWallpaper.Opacity=glass?(builtIn?.54:.36):(builtIn?.85:.22);
         WorkspaceWallpaper.Visibility=WorkspaceWallpaper.Source!=null?Visibility.Visible:Visibility.Collapsed;
         StyleLabel.Text="Selected: "+style;BackdropLabel.Text="Selected: "+prefs.Backdrop+(prefs.Backdrop=="Wallpaper"&&wallpaper==null?" (image unavailable; using gradient)":"");
     }
@@ -355,7 +371,7 @@ public partial class MainWindow : Window
         prefs.Ambient=AmbientSlider.Value;prefs.Glow=GlowSlider.Value;prefs.Motion=MotionSlider.Value;prefs.ShowArtwork=ArtworkCheck.IsChecked==true;prefs.Glass=GlassCheck.IsChecked==true;bool recolor=prefs.Mono!=(MonoCheck.IsChecked==true);prefs.Mono=MonoCheck.IsChecked==true;prefs.Waves=WavesCheck.IsChecked==true;prefs.ShowMedia=MediaCheck.IsChecked==true;prefs.HideMediaDockInPlayer=HideMediaDockInPlayerCheck.IsChecked==true;prefs.CompactBanner=CompactBannerCheck.IsChecked==true;
         ApplyVisuals();if(recolor)RebindSurfaces();SavePreferences();
     }
-    private void ResetVisuals(object sender,RoutedEventArgs e){prefs.Ambient=.60;prefs.Glow=.40;prefs.Motion=1;prefs.ShowArtwork=true;prefs.Glass=true;prefs.CardStyle="Glass";prefs.Backdrop="Orbit";prefs.GlassTint="";prefs.GlassStrength=.55;prefs.Waves=true;prefs.Mono=false;prefs.ShowMedia=true;prefs.HideMediaDockInPlayer=true;prefs.CompactBanner=false;prefs.Spacious=false;prefs.Compact=false;SyncVisualControls();ApplyVisuals();RebindSurfaces();UpdateDensity();SavePreferences();}
+    private void ResetVisuals(object sender,RoutedEventArgs e){prefs.Ambient=.60;prefs.Glow=.40;prefs.Motion=1;prefs.ShowArtwork=true;prefs.Glass=true;prefs.CardStyle="Glass";prefs.Backdrop="Gradient";prefs.GlassTint="";prefs.GlassStrength=.55;prefs.Waves=true;prefs.Mono=false;prefs.ShowMedia=true;prefs.HideMediaDockInPlayer=true;prefs.CompactBanner=false;prefs.Spacious=false;prefs.Compact=false;SyncVisualControls();ApplyVisuals();RebindSurfaces();UpdateDensity();SavePreferences();}
     private void ToggleRail(object sender,RoutedEventArgs e){if(!ready)return;prefs.RailCollapsed=!prefs.RailCollapsed;ApplyRail();SavePreferences();UpdateDensity();}
     private static StackPanel NavContent(string glyph,string label,bool collapsed){
         var panel=new StackPanel{Orientation=Orientation.Horizontal,VerticalAlignment=VerticalAlignment.Center};
@@ -369,7 +385,7 @@ public partial class MainWindow : Window
         bool collapsed=prefs.RailCollapsed;RailColumn.Width=new GridLength(collapsed?60:168);RailToggle.Content=collapsed?"›":"‹  Collapse";
         RailIntegrations.Visibility=RailHeading.Visibility=RailPreferences.Visibility=collapsed?Visibility.Collapsed:Visibility.Visible;
         foreach(var b in SideNav.Children.OfType<Button>().Where(b=>b.Tag is string)){
-            var (glyph,label)=((string)b.Tag) switch {"Favorites"=>("\uE734","Favorites"),"Activity"=>("\uE823","Activity"),"Appearance"=>("\uE790","Theme Studio"),"Settings"=>("\uE713","Settings"),"Live Server"=>("\uE968","Mobile Link"),_=>("\uE8B9",(string)b.Tag)};
+            var (glyph,label)=((string)b.Tag) switch {"Favorites"=>("\uEB51","Favorites"),"Activity"=>("\uE823","Activity"),"Appearance"=>("\uE790","Theme Studio"),"Settings"=>("\uE713","Settings"),"Live Server"=>("\uE968","Mobile Link"),_=>("\uE8B9",(string)b.Tag)};
             b.Content=NavContent(glyph,label,collapsed);b.ToolTip=label;b.HorizontalContentAlignment=collapsed?HorizontalAlignment.Center:HorizontalAlignment.Left;b.Padding=collapsed?new Thickness(0,12,0,12):new Thickness(13,12,13,12);
         }
         ApplyVisuals();
@@ -545,7 +561,7 @@ public partial class MainWindow : Window
         if(!TryCatalogUri(source,out var uri)){catalogConnection="Invalid catalog URL — enter HTTPS without credentials or reset to official";UpdateMarketplaceConnection();Log(catalogConnection);return;}
         IModuleTask operation;try{operation=taskCenter.For("Marketplace").Begin("Refresh marketplace catalog");}catch(InvalidOperationException ex){Log(ex.Message);return;}
         using var tracked=operation;
-        loading=true;lastCatalogAttempt=DateTimeOffset.UtcNow;catalogConnection="Connecting…";UpdateMarketplaceConnection();Log("Loading marketplace index…");
+        CatalogBusy.Visibility=Visibility.Visible;loading=true;lastCatalogAttempt=DateTimeOffset.UtcNow;catalogConnection="Connecting…";UpdateMarketplaceConnection();Log("Loading marketplace index…");
         using var cts=CancellationTokenSource.CreateLinkedTokenSource(tracked.Token);cts.CancelAfter(TimeSpan.FromSeconds(20));
         try{
             using var request=new HttpRequestMessage(HttpMethod.Get,uri);request.Headers.CacheControl=new System.Net.Http.Headers.CacheControlHeaderValue{NoCache=true};
@@ -559,7 +575,7 @@ public partial class MainWindow : Window
             var prepared=await taskCenter.Worker.RunAsync(token=>{token.ThrowIfCancellationRequested();tracked.Report(null,"Parsing catalog…");return PrepareCatalog(json);},interactive?WorkPriority.High:WorkPriority.Low,2,cts.Token);cts.Token.ThrowIfCancellationRequested();
             if(workspaceClosing)throw new OperationCanceledException();ApplyCatalog(prepared,json,"Remote index",true);successfulCatalogRefresh++;NotifyDiscordModuleUpdates();if(interactive){prefs.Source=uri.AbsoluteUri;SourceBox.Text=prefs.Source;SavePreferences();}Log($"Marketplace index loaded: {entries.Count} listings.");tracked.Complete("Catalog loaded.");
         }catch(OperationCanceledException){catalogConnection="Refresh cancelled or timed out";tracked.Cancelled("Refresh cancelled or timed out.");Log(catalogConnection);}catch(Exception ex){catalogConnection="Refresh failed: "+ex.Message;App.WriteDiagnostic("Marketplace catalog",ex);tracked.Fail("Catalog refresh failed. See session activity for details.");Log(catalogConnection);}
-        finally{loading=false;UpdateMarketplaceConnection();if(ready&&!workspaceClosing)RefreshCards();}
+        finally{CatalogBusy.Visibility=Visibility.Collapsed;loading=false;UpdateMarketplaceConnection();if(ready&&!workspaceClosing)RefreshCards();}
     }
     private void ResetCatalog(object sender,RoutedEventArgs e)
     { if(loading)return;try{if(File.Exists(CacheFile))File.Delete(CacheFile);ClearCatalog();Log("Marketplace cache cleared. Refresh the native index to load published modules.");}catch(Exception ex){Log("Restore failed: "+ex.Message);} }
@@ -603,7 +619,7 @@ public partial class MainWindow : Window
     private void ChooseAccent(object sender,RoutedEventArgs e) { if(sender is Button {Tag:string accent}){prefs.Accent=accent;ApplyAccent(accent);ApplyVisuals();RebindSurfaces();SavePreferences();ShowPage("Appearance");Log("Accent changed to "+accent); } }
     private void ApplyAccent(string? accent)
     {
-        var (bright,dark)=accent switch { "Orbit"=>("#B69AFF","#6843D1"),"Amethyst"=>("#E0A6FA","#8638A7"),"Glacier"=>("#A8C8FF","#395A9E"),"Neon"=>("#FF79DE","#9B126C"),"Violet"=>("#A78BFA","#6346B6"), "Blue"=>("#93B9FF","#295AAB"),"Teal"=>("#79E2D8","#176B70"),"Rose"=>("#FF9FC8","#A13867"),_=>("#FF79DE","#9B126C")};
+        var (bright,dark)=accent switch { "ZyVelia"=>("#FF61AF","#AC105C"),"Flux"=>("#89F4D4","#14655F"),"Orbit"=>("#B69AFF","#6843D1"),"Amethyst"=>("#E0A6FA","#8638A7"),"Glacier"=>("#A8C8FF","#395A9E"),"Neon"=>("#FF79DE","#9B126C"),"Violet"=>("#A78BFA","#6346B6"), "Blue"=>("#93B9FF","#295AAB"),"Teal"=>("#79E2D8","#176B70"),"Rose"=>("#FF9FC8","#A13867"),_=>("#FF79DE","#9B126C")};
         Application.Current.Resources["Accent"]=new SolidColorBrush((Color)ColorConverter.ConvertFromString(bright)); Application.Current.Resources["AccentDark"]=new SolidColorBrush((Color)ColorConverter.ConvertFromString(dark));
     }
     private void ToggleDensity(object sender,RoutedEventArgs e){if(!ready)return;prefs.Compact=CompactCheck.IsChecked==true;if(prefs.Compact){prefs.Spacious=false;SpaciousCheck.IsChecked=false;}ApplyVisuals();SavePreferences();UpdateDensity();Log("Catalog density updated.");}
@@ -614,7 +630,7 @@ public partial class MainWindow : Window
     private void ShowWorkspaceTabs(object sender,RoutedEventArgs e){if(workspace.Count==0){Log("No embedded module tabs are open.");return;}DisplayWorkspace();}
     private void LockHiddenWorkspace(TabItem? visible){foreach(var entry in workspace.Values.ToArray())if(entry.Popup==null&&entry.Tab!=visible&&entry.Module is IWorkspacePrivacy privacy)privacy.OnWorkspaceHidden();}
     private void WorkspaceSelectionChanged(object sender,SelectionChangedEventArgs e){if(ReferenceEquals(e.Source,WorkspaceTabs)){LockHiddenWorkspace(WorkspaceHost.Visibility==Visibility.Visible?WorkspaceTabs.SelectedItem as TabItem:null);UpdateMediaDockVisibility();}}
-    private void DisplayWorkspace(){MainScroll.Visibility=Visibility.Collapsed;WorkspaceHost.Visibility=Visibility.Visible;UpdateNavigationHighlight("Home");UpdateMediaDockVisibility();}
+    private void DisplayWorkspace(){SetHome(false);MainScroll.Visibility=Visibility.Collapsed;WorkspaceHost.Visibility=Visibility.Visible;UpdateNavigationHighlight("Home");UpdateMediaDockVisibility();}
     internal void OpenWorkspace(string id,IWorkspaceModule module){
         if(workspace.TryGetValue(id,out var existing)){if(existing.Popup!=null){existing.Popup.Activate();return;}DisplayWorkspace();WorkspaceTabs.SelectedItem=existing.Tab;return;}
         if(workspace.Count>=12)throw new InvalidOperationException("Close a workspace tab first (12-tab limit).");

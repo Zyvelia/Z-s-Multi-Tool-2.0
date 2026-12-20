@@ -64,15 +64,15 @@ Compatibility("{\"min_host\":\"6.1.18\"}");
 Compatibility("{\"min_host\":\"6.1.21\"}");
 Compatibility("{\"min_host\":\"6.1.22\"}");
 Compatibility("{\"min_host\":\"6.1.27\"}");
-foreach(var invalid in new[]{"{\"min_host\":\"6.1.27\"}","{\"min_host\":\"5.7\"}","{\"min_host\":42}","{\"required_capabilities\":[\"unknown\"]}","{\"required_capabilities\":[\"activity\",\"activity\"]}","{\"required_capabilities\":true}"})Reject(()=>Compatibility(invalid));
+foreach(var invalid in new[]{"{\"min_host\":\"99.0.0\"}","{\"min_host\":\"5.7\"}","{\"min_host\":42}","{\"required_capabilities\":[\"unknown\"]}","{\"required_capabilities\":[\"activity\",\"activity\"]}","{\"required_capabilities\":true}"})Reject(()=>Compatibility(invalid));
 string Make(string version,string kind="valid"){
  var path=Path.Combine(temp,Guid.NewGuid()+".zmod");using var zip=ZipFile.Open(path,ZipArchiveMode.Create);
  byte[] payload=System.Text.Encoding.UTF8.GetBytes("test-assembly-fixture-"+version);string hash=Convert.ToHexString(SHA256.HashData(payload));
- var m=new {id="emulator",runtime="dotnet-wpf",sdk=kind=="sdk"?2:1,entry="ZEmulator.dll",type="ZEmulator.EmulatorModule",version,package_format=kind=="legacy"?"python":ModulePackages.Format,files=new Dictionary<string,string>{{"ZEmulator.dll",kind=="hash"?new string('0',64):hash}}};
+ var m=new {id="ai-chat",runtime="dotnet-wpf",sdk=kind=="sdk"?2:1,entry="ZAiChat.dll",type="ZAiChat.AiChatModule",version,package_format=kind=="legacy"?"python":ModulePackages.Format,files=new Dictionary<string,string>{{"ZAiChat.dll",kind=="hash"?new string('0',64):hash}}};
  using(var s=zip.CreateEntry("manifest.json").Open())JsonSerializer.Serialize(s,m);
- using(var s=zip.CreateEntry("payload/ZEmulator.dll").Open())s.Write(payload);
+ using(var s=zip.CreateEntry("payload/ZAiChat.dll").Open())s.Write(payload);
  if(kind=="traversal")using(zip.CreateEntry("../outside.dll").Open()){}
- if(kind=="duplicate")using(zip.CreateEntry("PAYLOAD/ZEmulator.dll").Open()){}
+ if(kind=="duplicate")using(zip.CreateEntry("PAYLOAD/ZAiChat.dll").Open()){}
  return path;
 }
 string NewModule(string id,string entry="ZExample.dll",bool extra=false){
@@ -114,33 +114,33 @@ try{
  Assert(p.InventoryIds().Contains("new-tool")&&p.VersionOf("new-tool")=="1.0.0","Discovery of new ID");
  p.Uninstall("new-tool");Assert(!p.HasInstalled("new-tool"),"Generic uninstall");
  foreach(var bad in new[]{"sdk","legacy","hash","traversal","duplicate"})Reject(()=>{using var x=p.Prepare(Make("1.0.0",bad));});
- Assert(!p.HasInstalled("emulator"),"Rejected package must not install");
+ Assert(!p.HasInstalled("ai-chat"),"Rejected package must not install");
  using(var x=p.Prepare(Make("1.0.0")))p.Commit(x);
- Assert(p.VersionOf("emulator")=="1.0.0","Install");
+ Assert(p.VersionOf("ai-chat")=="1.0.0","Install");
  using(var x=p.Prepare(Make("1.1.0")))p.Commit(x);
- Assert(p.VersionOf("emulator")=="1.1.0"&&p.HasPrevious("emulator"),"Update");
+ Assert(p.VersionOf("ai-chat")=="1.1.0"&&p.HasPrevious("ai-chat"),"Update");
  // A session-level write guard must reject all executable mutations without touching rollback copies.
- var guarded=new ModulePackages(temp,id=>id=="emulator");
+ var guarded=new ModulePackages(temp,id=>id=="ai-chat");
  void Blocked(Action action){try{action();}catch(InvalidOperationException e) when(e.Message.Contains("Restart ZMT")){return;}throw new Exception("Loaded module mutation was not rejected");}
  using(var x=guarded.Prepare(Make("1.2.0")))Blocked(()=>guarded.Commit(x));
- Blocked(()=>guarded.Rollback("emulator"));Blocked(()=>guarded.Uninstall("emulator"));
- Assert(p.VersionOf("emulator")=="1.1.0"&&p.HasPrevious("emulator"),"Guard preserves current and rollback packages");
+ Blocked(()=>guarded.Rollback("ai-chat"));Blocked(()=>guarded.Uninstall("ai-chat"));
+ Assert(p.VersionOf("ai-chat")=="1.1.0"&&p.HasPrevious("ai-chat"),"Guard preserves current and rollback packages");
  using(var x=guarded.Prepare(NewModule("untouched-tool")))guarded.Commit(x);
  Assert(guarded.HasInstalled("untouched-tool"),"Unrelated module remains writable");guarded.Uninstall("untouched-tool");
- p.Rollback("emulator");Assert(p.VersionOf("emulator")=="1.0.0","Rollback");
- var root=Path.Combine(temp,"native-modules");Directory.Delete(Path.Combine(root,"emulator"),true);p.Recover();Assert(p.VersionOf("emulator")=="1.1.0","Recovery");
+ p.Rollback("ai-chat");Assert(p.VersionOf("ai-chat")=="1.0.0","Rollback");
+ var root=Path.Combine(temp,"native-modules");Directory.Delete(Path.Combine(root,"ai-chat"),true);p.Recover();Assert(p.VersionOf("ai-chat")=="1.1.0","Recovery");
  // A corrupt orphan cannot stop recovery of another module.
  var broken=Path.Combine(root,".previous-aaa-broken");Directory.CreateDirectory(broken);File.WriteAllText(Path.Combine(broken,"manifest.json"),"invalid");
  using(var x=p.Prepare(Make("1.2.0")))p.Commit(x);
- Directory.Delete(Path.Combine(root,"emulator"),true);
- var failures=p.Recover();Assert(failures.Any(f=>f.Id=="aaa-broken")&&p.VersionOf("emulator")=="1.1.0","Independent recovery");
+ Directory.Delete(Path.Combine(root,"ai-chat"),true);
+ var failures=p.Recover();Assert(failures.Any(f=>f.Id=="aaa-broken")&&p.VersionOf("ai-chat")=="1.1.0","Independent recovery");
  using(var x=p.Prepare(Make("1.2.0")))p.Commit(x);
- File.WriteAllText(Path.Combine(root,"emulator","ZEmulator.dll"),"corrupt");
+ File.WriteAllText(Path.Combine(root,"ai-chat","ZAiChat.dll"),"corrupt");
  using(var x=p.Prepare(Make("1.3.0")))p.Commit(x);
- Assert(p.VersionOf("emulator")=="1.3.0","Repair succeeds");p.Rollback("emulator");Assert(p.VersionOf("emulator")=="1.1.0","Repair preserves valid rollback");
+ Assert(p.VersionOf("ai-chat")=="1.3.0","Repair succeeds");p.Rollback("ai-chat");Assert(p.VersionOf("ai-chat")=="1.1.0","Repair preserves valid rollback");
  using(var x=p.Prepare(NewModule("aaa-broken")))p.Commit(x);
  Assert(p.VersionOf("aaa-broken")=="1.0.0","Damaged orphan does not prevent repair");p.Uninstall("aaa-broken");
- var data=Path.Combine(temp,"module-data","emulator");Directory.CreateDirectory(data);File.WriteAllText(Path.Combine(data,"keep.txt"),"keep");
- p.Uninstall("emulator");p.Recover();Assert(!p.HasInstalled("emulator")&&File.Exists(Path.Combine(data,"keep.txt")),"Uninstall preserves data");
+ var data=Path.Combine(temp,"module-data","ai-chat");Directory.CreateDirectory(data);File.WriteAllText(Path.Combine(data,"keep.txt"),"keep");
+ p.Uninstall("ai-chat");p.Recover();Assert(!p.HasInstalled("ai-chat")&&File.Exists(Path.Combine(data,"keep.txt")),"Uninstall preserves data");
  Console.WriteLine("PASS: package validation, installation, update, rollback, recovery and data preservation");
 }finally{Directory.Delete(temp,true);}

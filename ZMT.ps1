@@ -1,4 +1,5 @@
-﻿$ErrorActionPreference = 'Stop'
+﻿param([switch]$QuickRelease)
+$ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 function Invoke-Checked([string]$Program, [string[]]$Arguments) {
     & $Program @Arguments
@@ -7,6 +8,18 @@ function Invoke-Checked([string]$Program, [string[]]$Arguments) {
 function Require-Sdk {
     if (-not (Get-Command dotnet -ErrorAction SilentlyContinue)) { throw 'Install the .NET 8 SDK first.' }
 }
+function Start-LocalRelease {
+    Require-Sdk
+    $project = Join-Path $PSScriptRoot 'ZMultiTool/ZMultiTool.csproj'
+    $dest = Join-Path $PSScriptRoot 'branded'
+    $exe = Join-Path $dest 'ZMultiTool.exe'
+    if (!(Test-Path -LiteralPath $project -PathType Leaf)) { throw "Project missing. Extract the complete source ZIP first. Expected $project" }
+    Write-Host 'Building ZMT Release for Windows x64...' -ForegroundColor Magenta
+    Invoke-Checked 'dotnet' @('publish',$project,'-c','Release','-r','win-x64','--self-contained','false','-p:EnableWindowsTargeting=true','-o',$dest)
+    if (!(Test-Path -LiteralPath $exe -PathType Leaf)) { throw "Build missing $exe" }
+    Start-Process -FilePath $exe -WorkingDirectory $dest
+}
+if ($QuickRelease) { Start-LocalRelease; exit 0 }
 function Run-Client([bool]$SafeMode) {
     Require-Sdk
     $project = Join-Path $PSScriptRoot 'ZMultiTool/ZMultiTool.csproj'
@@ -141,7 +154,7 @@ function Open-Logs {
 }
 while ($true) {
     Write-Host "`n=== ZMT | C# development launcher ===" -ForegroundColor Cyan
-    Write-Host '1  Build and open ZMT'
+    Write-Host '1  Build and open ZMT (Debug)'
     Write-Host '2  Build native .zmod packages'
     Write-Host '3  Publish client EXE (self-contained)'
     Write-Host '4  Build public client installer'
@@ -150,6 +163,7 @@ while ($true) {
     Write-Host '7  Verify Windows builds and core tests'
     Write-Host '8  Open ZMT in safe mode'
     Write-Host '9  Open crash logs'
+    Write-Host '10 Publish Release and open ZMT (branded)' -ForegroundColor Magenta
     Write-Host '0  Exit'
     $choice = Read-Host 'Select an action (Enter = open ZMT)'
     if ($choice -eq '') { $choice='1' }
@@ -165,7 +179,8 @@ while ($true) {
             '7' { Require-Sdk; Invoke-Checked 'powershell.exe' @('-NoProfile','-ExecutionPolicy','Bypass','-File',(Join-Path $PSScriptRoot 'Verify_Windows.ps1')) }
             '8' { Run-Client $true }
             '9' { Open-Logs }
-            default { Write-Host 'Choose a number from 0 to 9.' }
+            '10' { Start-LocalRelease }
+            default { Write-Host 'Choose a number from 0 to 10.' }
         }
     } catch { Write-Host $_.Exception.Message -ForegroundColor Red }
 }

@@ -11,5 +11,5 @@ for name, folder in [('EmulatorWindow', 'Emulator'), ('GamingWindow', 'GamingHub
     assert 'session=T("No active session"' in code, name
     assert 'ModuleWork.RunAsync(workSession,' in code, name
     assert not re.search(r'IModuleSessionContext\?\s+session\b', signature.group(1)), name
-assert 'if(gameActions is {} button)ShowMenu(button);' in (root / 'Modules/Emulator/EmulatorWindow.cs').read_text(encoding='utf-8')
+assert 'if(gameActions is {} button)ShowMenu(button);' in (root / 'Modules/GamingHub/Emulator/EmulatorWindow.cs').read_text(encoding='utf-8')
 print('PASS: Emulator and Gaming Hub constructor names no longer shadow the session TextBlock; SDK assignment and scheduled calls retained.')

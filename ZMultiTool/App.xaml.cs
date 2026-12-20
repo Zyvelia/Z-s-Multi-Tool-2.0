@@ -70,7 +70,7 @@ public partial class App : Application
         AppDomain.CurrentDomain.UnhandledException += (_, args) => {MarkCrash();WriteDiagnostic("Unhandled process exception",args.ExceptionObject as Exception);};
         if(SafeMode) RenderOptions.ProcessRenderMode=RenderMode.SoftwareOnly;
         WriteDiagnostic(SafeMode?"Safe mode startup":"Normal startup");
-        if(!SafeMode)try{new SplashScreen("Assets/startup-brand.png").Show(true);}catch(Exception ex){WriteDiagnostic("Startup artwork unavailable",ex);}
+        if(!SafeMode)try{new SplashScreen("Assets/zy-splash.png").Show(true);}catch(Exception ex){WriteDiagnostic("Startup artwork unavailable",ex);}
         base.OnStartup(e);
     }
     protected override void OnExit(ExitEventArgs e)

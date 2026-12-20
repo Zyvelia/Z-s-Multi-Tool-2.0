@@ -2,7 +2,7 @@ from pathlib import Path
 import json
 root=Path(__file__).resolve().parents[1]
 view=(root/'Modules/GamingHub/RetroGamingStudio.cs').read_text(encoding='utf-8')
-lib=(root/'Modules/Emulator/LibraryCore.cs').read_text(encoding='utf-8')
+lib=(root/'Modules/GamingHub/Emulator/LibraryCore.cs').read_text(encoding='utf-8')
 proj=(root/'Modules/GamingHub/ZGamingHub.csproj').read_text(encoding='utf-8')
 manifest=json.loads((root/'Modules/GamingHub/manifest.json').read_text(encoding='utf-8'))
 for label in ('Box covers','Gameplay screenshots','Title screens'):

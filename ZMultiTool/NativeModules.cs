@@ -45,11 +45,9 @@ internal sealed class NativeModules : IDisposable, IRemoteHost
         new("quick-send","Quick Send","Network","Pair devices and send or receive files using a browser.","ZQuickSend.dll","ZQuickSend.QuickSendModule"),
         new("remote-hub","Remote Hub","Network","Approve private device connections and control opted-in media playback.","ZRemoteHub.dll","ZRemoteHub.RemoteHubModule"),
         new("ai-chat","AI Chat","AI","Local Ollama and compatible cloud chat with saved conversations.","ZAiChat.dll","ZAiChat.AiChatModule"),
-        new("emulator","Emulator","Gaming","GB, GBC and GBA library with optional external mGBA engine.","ZEmulator.dll","ZEmulator.EmulatorModule"),
         new("system-monitor","System Center","System","Live resource usage, process management, CPU affinity and profiles.","ZSystemMonitor.dll","ZSystemMonitor.SystemMonitorModule"),
         new("gaming-hub","Gaming Center","Gaming","PC and ROM library, save management and dedicated servers.","ZGamingHub.dll","ZGamingHub.GamingHubModule"),
-        new("notes","Notes","Productivity","Markdown workspace with folders, tags and searchable notes.","ZNotes.dll","ZNotes.NotesModule"),
-        new("game-server-manager","Game Server Manager","Gaming","Local server profiles, live console, resource monitoring and offline backups.","ZGameServer.dll","ZGameServer.ServerModule")};
+        new("notes","Notes","Productivity","Markdown workspace with folders, tags and searchable notes.","ZNotes.dll","ZNotes.NotesModule")};
     internal event EventHandler? StateChanged;
     private bool activationAttempted;
     private readonly HashSet<string> attemptedIds=new(StringComparer.Ordinal);
@@ -73,7 +71,7 @@ internal sealed class NativeModules : IDisposable, IRemoteHost
     internal void InvalidateInventory()=>inventory=null;
     internal List<ModuleEntry> Installed(){
         if(App.SafeMode)return new();if(inventory!=null)return inventory.ToList();var result=new List<ModuleEntry>();
-        foreach(var id in packages.InventoryIds())try{if(!packages.HasInstalled(id))continue;var rule=packages.InstalledRule(id);var dir=Path.Combine(root,id);var installedVersion=ModulePackages.ValidateDirectory(dir,rule);using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(dir,"manifest.json")));var j=doc.RootElement;var spec=specs.FirstOrDefault(s=>s.Id==id);
+        foreach(var id in packages.InventoryIds())try{if(ModulePackages.CurrentId(id)!=id||!packages.HasInstalled(id))continue;var rule=packages.InstalledRule(id);var dir=Path.Combine(root,id);var installedVersion=ModulePackages.ValidateDirectory(dir,rule);using var doc=JsonDocument.Parse(File.ReadAllText(Path.Combine(dir,"manifest.json")));var j=doc.RootElement;var spec=specs.FirstOrDefault(s=>s.Id==id);
             string Get(string key,string fallback,int max)=>j.TryGetProperty(key,out var e)&&e.ValueKind==JsonValueKind.String&&e.GetString() is string value&&!string.IsNullOrWhiteSpace(value)?value[..Math.Min(max,value.Length)]:fallback;
             result.Add(new ModuleEntry{Id=id,Name=Get("name",spec?.Name??id,200),Category=Get("category",spec?.Category??"Utilities",60),Description=ModuleStorageCompatibility.UpgradeMessage(id,installedVersion)??Get("desc",spec?.Description??"Installed native module",1000),Publisher="Installed native package",Installed=true,DisplayVersion=installedVersion.ToString()});
         }catch(Exception ex){App.WriteDiagnostic("Native manifest invalid: "+id,ex);}inventory=result;return result.ToList();
@@ -86,23 +84,10 @@ internal sealed class NativeModules : IDisposable, IRemoteHost
         protected override Assembly? Load(AssemblyName name){if(name.Name==typeof(IModule).Assembly.GetName().Name)return typeof(IModule).Assembly;if(name.Name!=null&&paths.TryGetValue(name.Name,out var path))return LoadFromAssemblyPath(path);return null;}
     }
     internal void Open(Window owner,string id,bool background=false){
+        id=ModulePackages.CurrentId(id);
         if(background&&id is not ("media-player" or "application-manager"))throw new ArgumentException("Unsupported background activation.");
         if(owner is MainWindow host&&host.PackageSessionOpen)throw new InvalidOperationException("Close the online marketplace before launching a module.");
         if(App.SafeMode||!packages.HasInstalled(id))throw new InvalidOperationException("Install a trusted native module first (normal mode required).");
-        // Both versions use the same legacy process profile file. Never run both sessions together.
-        if((id=="system-monitor"&&loaded.ContainsKey("process-commander")&&Installed().Any(m=>m.Id==id&&Version.TryParse(m.DisplayVersion,out var v)&&v>=new Version(2,0,0)))||
-           (id=="process-commander"&&loaded.TryGetValue("system-monitor",out var monitor)&&monitor is IWorkspaceToolModule))
-            throw new InvalidOperationException("System Center and legacy Process Commander share profiles. Close the other module session or restart ZMT before switching.");
-        // Combined library uses the original ROM and server data directories.
-        bool mergedGaming=Installed().Any(m=>m.Id=="gaming-hub"&&Version.TryParse(m.DisplayVersion,out var gv)&&gv>=new Version(2,0,0));
-        if((id=="gaming-hub"&&mergedGaming&&(loaded.ContainsKey("emulator")||loaded.ContainsKey("game-server-manager")))||
-           ((id=="emulator"||id=="game-server-manager")&&loaded.TryGetValue("gaming-hub",out var gaming)&&gaming is IRemoteEmulatorComponent))
-            throw new InvalidOperationException("Gaming Center shares the legacy ROM and server data. Close the other module session or restart ZMT before switching.");
-        // Prevent competing legacy and merged downloader sessions, even before lazy initialization.
-        bool mergedMedia=Installed().Any(m=>m.Id=="media-player"&&Version.TryParse(m.DisplayVersion,out var mv)&&mv>=new Version(3,0,0));
-        if((id=="media-player"&&mergedMedia&&loaded.ContainsKey("media-downloader"))||
-           (id=="media-downloader"&&loaded.TryGetValue("media-player",out var center)&&center is IMediaCenterModule))
-            throw new InvalidOperationException("Media Center and the legacy downloader share storage. Close the other module session or restart ZMT before switching.");
         if(!loaded.TryGetValue(id,out var instance)){
             var rule=packages.InstalledRule(id);var dir=Path.Combine(root,id);var installedVersion=ModulePackages.ValidateDirectory(dir,rule);
             ModuleStorageCompatibility.RequireCurrent(id,installedVersion,AssemblyName.GetAssemblyName(Path.Combine(dir,rule.Dll)).Version);
@@ -137,12 +122,12 @@ internal sealed class NativeModules : IDisposable, IRemoteHost
     internal bool HasRemoteNotes=>RemoteNotesModule?.RemoteNotesReady==true;
     internal LiveNote[] RemoteNotes()=>RemoteNotesModule?.RemoteNotes().Select(n=>new LiveNote(n.Id,n.Title,n.Body,n.Revision)).ToArray()??Array.Empty<LiveNote>();
     internal LiveNote? SaveRemoteNote(LiveNoteEdit e){var n=RemoteNotesModule?.SaveRemoteNote(e.id,e.title!,e.body!,e.revision);return n==null?null:new(n.Id,n.Title,n.Body,n.Revision);}
-    private IRemoteGamingModule? RemoteGamingModule(string kind)=>loaded.TryGetValue(kind=="games"?"gaming-hub":"emulator",out var n)?n as IRemoteGamingModule:null;
+    private IRemoteGamingModule? RemoteGamingModule(string kind)=>kind=="games"&&loaded.TryGetValue("gaming-hub",out var n)?n as IRemoteGamingModule:null;
     private IRemoteEmulatorComponent? MergedEmulator=>loaded.TryGetValue("gaming-hub",out var g)?g as IRemoteEmulatorComponent:null;
     internal bool HasRemoteGaming(string kind)=>kind!="games"&&MergedEmulator is {} em?em.RemoteEmulatorReady:RemoteGamingModule(kind)?.RemoteGamingReady==true;
     internal RemoteGameEntry[] RemoteGames(string kind)=>kind!="games"&&MergedEmulator is {} em?em.RemoteEmulatorGames():RemoteGamingModule(kind)?.RemoteGames()??Array.Empty<RemoteGameEntry>();
     internal bool LaunchRemoteGame(string kind,string key,Func<bool> permitted)=>kind!="games"&&MergedEmulator is {} em?em.LaunchRemoteEmulatorGame(key,permitted):RemoteGamingModule(kind)?.LaunchRemoteGame(key,permitted)==true;
-    private IRemoteServerModule? RemoteServerModule=>loaded.TryGetValue("game-server-manager",out var n)?n as IRemoteServerModule:loaded.TryGetValue("gaming-hub",out var g)?g as IRemoteServerModule:null;
+    private IRemoteServerModule? RemoteServerModule=>loaded.TryGetValue("gaming-hub",out var g)?g as IRemoteServerModule:null;
     internal bool HasRemoteServers=>RemoteServerModule?.RemoteServerReady==true;
     internal RemoteServerEntry[] RemoteServers()=>RemoteServerModule?.RemoteServers()??Array.Empty<RemoteServerEntry>();
     internal Task<bool> RemoteServerAction(string key,string action,Func<bool> permitted)=>RemoteServerModule?.RemoteServerAction(key,action,permitted)??Task.FromResult(false);

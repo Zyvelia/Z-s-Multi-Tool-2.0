@@ -1,27 +1,5 @@
 <Project Sdk="Microsoft.NET.Sdk">
-  <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>2.4.1</Version><DefineConstants>$(DefineConstants);GAMING_CENTER</DefineConstants><AssemblyName>ZGamingHub</AssemblyName></PropertyGroup>
+  <PropertyGroup><TargetFramework>net8.0-windows</TargetFramework><UseWPF>true</UseWPF><Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Version>2.4.1</Version><AssemblyName>ZGamingHub</AssemblyName></PropertyGroup>
   <ItemGroup><ProjectReference Include="../../ZModuleSdk/ZModuleSdk.csproj" Private="false"/></ItemGroup>
-  <ItemGroup>
-    <Compile Include="../Emulator/ArtworkCache.cs" Link="Emulator/ArtworkCache.cs"/>
-    <Compile Include="../Emulator/ArtworkCatalog.cs" Link="Emulator/ArtworkCatalog.cs"/>
-    <Compile Include="../Emulator/ArtworkWindow.cs" Link="Emulator/ArtworkWindow.cs"/>
-    <Compile Include="../Emulator/ControllerInput.cs" Link="Emulator/ControllerInput.cs"/>
-    <Compile Include="../Emulator/CoreSetup.cs" Link="Emulator/CoreSetup.cs"/>
-    <Compile Include="../Emulator/EmulatorDashboard.cs" Link="Emulator/EmulatorDashboard.cs"/>
-    <Compile Include="../Emulator/EmulatorWindow.cs" Link="Emulator/EmulatorWindow.cs"/>
-    <Compile Include="../Emulator/GameplayWindow.cs" Link="Emulator/GameplayWindow.cs"/>
-    <Compile Include="../Emulator/InputProfiles.cs" Link="Emulator/InputProfiles.cs"/>
-    <Compile Include="../Emulator/InputSettingsWindow.cs" Link="Emulator/InputSettingsWindow.cs"/>
-    <Compile Include="../Emulator/LibraryCore.cs" Link="Emulator/LibraryCore.cs"/>
-    <Compile Include="../Emulator/LibretroCore.cs" Link="Emulator/LibretroCore.cs"/>
-    <Compile Include="../Emulator/RewindHistory.cs" Link="Emulator/RewindHistory.cs"/>
-    <Compile Include="../Emulator/SaveCenter.cs" Link="Emulator/SaveCenter.cs"/>
-    <Compile Include="../Emulator/SaveStates.cs" Link="Emulator/SaveStates.cs"/>
-    <Compile Include="../Emulator/WaveAudio.cs" Link="Emulator/WaveAudio.cs"/>
-    <Compile Include="../GameServerManager/MinecraftSetup.cs" Link="GameServerManager/MinecraftSetup.cs"/>
-    <Compile Include="../GameServerManager/ServerAdvanced.cs" Link="GameServerManager/ServerAdvanced.cs"/>
-    <Compile Include="../GameServerManager/ServerCore.cs" Link="GameServerManager/ServerCore.cs"/>
-    <Compile Include="../GameServerManager/ServerRemote.cs" Link="GameServerManager/ServerRemote.cs"/>
-    <Compile Include="../GameServerManager/ServerWindow.cs" Link="GameServerManager/ServerWindow.cs"/>
-  </ItemGroup>
+  <ItemGroup><Compile Include="../ZyStyle.cs" Link="Design/ZyStyle.cs" /></ItemGroup>
 </Project>

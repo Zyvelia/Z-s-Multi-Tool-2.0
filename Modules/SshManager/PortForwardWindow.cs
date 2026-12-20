@@ -16,7 +16,7 @@ internal sealed class PortForwardWindow : Window
     private readonly TextBox targetHost = Field("127.0.0.1");
     private readonly TextBox targetPort = Field("80");
     private readonly TextBlock status = new();
-    private readonly SolidColorBrush bg = B("#17151F"), panel = B("#211E2A"), field = B("#292532"), ink = B("#F2EFF8"), muted = B("#AAA2B8"), line = B("#40394C"), accent = B("#8B65DB");
+    private readonly SolidColorBrush bg = B("#09070C"), panel = B("#1D131D"), field = B("#281925"), ink = B("#FFF6FB"), muted = B("#D2BCCD"), line = B("#4E2B41"), accent = B("#AC105C");
 
     public PortForwardWindow(SshClient client, List<ForwardedPortLocal> forwards, string host)
     {
@@ -95,11 +95,11 @@ internal sealed class PortForwardWindow : Window
     private static void AddField(Grid grid, string label, TextBox input, int column)
     {
         var stack = new StackPanel { Margin = new Thickness(0, 0, 8, 0) };
-        stack.Children.Add(new TextBlock { Text = label, Foreground = B("#AAA2B8"), FontSize = 10, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 5) });
+        stack.Children.Add(new TextBlock { Text = label, Foreground = B("#D2BCCD"), FontSize = 10, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 5) });
         stack.Children.Add(input); Grid.SetColumn(stack, column); grid.Children.Add(stack);
     }
     private Button Button(string text, Action action, bool primary = false) { var b = new Button { Content = text, Height = 34, Padding = new Thickness(10, 5, 10, 5), Background = primary ? accent : field, Foreground = ink, BorderBrush = line }; b.Click += (_, _) => action(); return b; }
-    private static TextBox Field(string value) => new() { Text = value, Height = 34, Padding = new Thickness(8, 6, 8, 6), Background = B("#292532"), Foreground = B("#F2EFF8"), BorderBrush = B("#40394C") };
+    private static TextBox Field(string value) => new() { Text = value, Height = 34, Padding = new Thickness(8, 6, 8, 6), Background = B("#281925"), Foreground = B("#FFF6FB"), BorderBrush = B("#4E2B41") };
     private static SolidColorBrush B(string value) => new((Color)ColorConverter.ConvertFromString(value)!);
     private sealed record ForwardRow(ForwardedPortLocal Forward, string Display) { public override string ToString() => Display; }
 }

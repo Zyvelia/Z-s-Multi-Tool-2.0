@@ -1,4 +1,16 @@
-# Z Multi Tool — v6.1.84
+# Z Multi Tool — ZyVelia v6.1.84
+
+[Download Windows x64 with all 11 modules](https://github.com/Zyvelia/Z-s-Multi-Tool-2.0/archive/refs/heads/zyvelia-win-x64.zip)
+
+Extract the entire download to a fresh folder. Run `Extract.bat` once to combine the files, verify the SHA-256 checksum and extract the Windows client. Open `ZMT-Windows/ZMultiTool.exe`. Requires .NET 8 Desktop Runtime x64 and WebView2.
+
+Choose **Manage modules** and **+ Import .zmod** to install individual packages from `Packages`. For an existing module choose **Import local package / repair**. Custom builds are unsigned and keep their original version numbers.
+
+Gaming Center includes emulation and dedicated servers. System Center includes process management. Conversion Studio includes image editing. Media Center includes downloads. Previous standalone installations are ignored and existing data paths are retained.
+
+For source builds, run `ZMT.bat` and choose 10 to publish and launch or 2 then Enter to build all modules.
+
+## Earlier release notes
 
 Gaming Center 2.2.0 adds named ordered mod profiles, profile switching and vanilla (ZMT-managed overlays only), conflict inspection and explicit ZIP layouts for game-root, Skyrim Data-relative and Minecraft top-level JAR payloads. Select the actual game/instance root; layouts do not detect games or install loaders. The existing protected-folder guard excludes default AppData Minecraft installations; use a registered custom local instance outside protected folders. Profile switches preflight hashes, backups and target paths and hold the existing store lock; a failed multi-mod switch can leave a partial state and requires reviewing/recovering the affected mod before retrying. Reordering is installation order for new overlays, not plugin load order or conflict precedence. ZIP only, no external mod loader, RAR/7Z, or automatic launching. Rebuild host and gaming-hub-2.2.0.zmod.
 

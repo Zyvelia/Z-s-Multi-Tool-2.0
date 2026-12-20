@@ -10,9 +10,9 @@ v=read('Modules/MediaConverter/UnifiedStudioView.cs')
 for needle in ['InputKind.Image','InputKind.Audio','InputKind.Video','InputKind.Gif','queue.SelectionChanged','Formats(kind)','Detect(p)==activeKind','group.Select(p=>new[]{p})','new[]{group}','if(Busy)return','groupPresets[prior]=saved','ConversionEngine.Validate(o)','stream.Length>32768','Task.Run','CreateLinkedTokenSource','Generation'.lower(),'if(images)return;','WorkspaceControls.ActionMenu','Header="Advanced options"']:
  assert needle in v,needle
 assert 'TabControl' not in v and 'TabItem' not in v
-assert 'if($m.id -eq \'image-studio\' -and $Module -ne \'image-studio\'){continue}' in read('Build_ZMods.ps1')
-assert json.loads(read('Modules/ImageStudio/manifest.json'))['version']=='1.3.0'
+assert '"image-studio"=>"media-converter-studio"' in read('ZMultiTool/ModulePackages.cs')
+assert not (r/'Modules/ImageStudio').exists()
 cat=json.loads(read('ZMultiTool/Assets/catalog.preview.json'))['modules']
 assert not any(x['id']=='image-studio' for x in cat)
 assert next(x for x in cat if x['id']=='media-converter-studio')['name']=='Conversion Studio'
-print('PASS: unified converter group routing, preset controls, legacy package path, and catalog metadata (static).')
+print('PASS: unified converter group routing, preset controls, standalone removal, and catalog metadata (static).')

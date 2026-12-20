@@ -16,5 +16,5 @@ assert 'Timer' not in s and 'new Thread' not in s
 assert 'AssemblyVersion>1.0.0.0' in (r/'ZModuleSdk/ZModuleSdk.csproj').read_text()
 assert 'WorkPriority.High' in (r/'Modules/MediaCenter/IndexedBrowsing.cs').read_text()
 assert 'WorkPriority.Low,2' in (r/'Modules/MediaCenter/LibraryMaintenance.cs').read_text()
-assert 'WorkPriority.Normal,3' in (r/'Modules/GameServerManager/ServerWindow.cs').read_text()
+assert 'WorkPriority.Normal,3' in (r/'Modules/GamingHub/GameServerManager/ServerWindow.cs').read_text()
 print('PASS: six module package contracts, thirteen scheduled work call sites, linked cancellation, priority and admission weights (static only).')

@@ -16,7 +16,7 @@ internal sealed class HostEditorWindow : Window
     private readonly TextBox os = Field("Auto-detect");
     private readonly TextBox notes = Field();
     private readonly ComboBox jumpHost = new();
-    private readonly CheckBox useAgent = new() { Content = "Use Windows OpenSSH Agent / Pageant", Foreground = Brush("#F3F0FA"), Margin = new Thickness(0, 0, 0, 12) };
+    private readonly CheckBox useAgent = new() { Content = "Use Windows OpenSSH Agent / Pageant", Foreground = Brush("#FFF6FB"), Margin = new Thickness(0, 0, 0, 12) };
     private readonly List<HostProfile> availableHosts;
     public HostProfile? Result { get; private set; }
 
@@ -26,7 +26,7 @@ internal sealed class HostEditorWindow : Window
         availableHosts = (knownHosts ?? []).Where(h => existing is null || h.Id != existing.Id).ToList();
         Width = 470; Height = 700; MinWidth = 430; MinHeight = 640;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brush("#17151F"); Foreground = Brush("#F3F0FA");
+        Background = Brush("#09070C"); Foreground = Brush("#FFF6FB");
         var root = new StackPanel { Margin = new Thickness(22) };
         root.Children.Add(new TextBlock { Text = Title, FontSize = 23, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0,0,0,16) });
         AddField(root, "DISPLAY LABEL", label);
@@ -38,19 +38,19 @@ internal sealed class HostEditorWindow : Window
         AddField(root, "NOTES (OPTIONAL)", notes);
         AddField(root, "PRIVATE KEY FILE (OPTIONAL)", key);
         root.Children.Add(useAgent);
-        jumpHost.Height = 34; jumpHost.Padding = new Thickness(7, 4, 7, 4); jumpHost.Background = Brush("#24212D"); jumpHost.Foreground = Brush("#F3F0FA"); jumpHost.BorderBrush = Brush("#494253");
+        jumpHost.Height = 34; jumpHost.Padding = new Thickness(7, 4, 7, 4); jumpHost.Background = Brush("#281925"); jumpHost.Foreground = Brush("#FFF6FB"); jumpHost.BorderBrush = Brush("#4E2B41");
         jumpHost.Items.Add(new HostChoice(null, "Direct connection (no jump host)"));
         foreach (var item in availableHosts) jumpHost.Items.Add(new HostChoice(item.Id, $"{item.Label} · {item.Username}@{item.Host}:{item.Port}"));
         jumpHost.SelectedIndex = 0;
         AddField(root, "CONNECT THROUGH (OPTIONAL JUMP HOST)", jumpHost);
-        var browse = new Button { Content = "Browse for key…", Height = 34, Margin = new Thickness(0,0,0,16), Background = Brush("#30283F"), Foreground = Foreground, BorderBrush = Brush("#514267") };
+        var browse = new Button { Content = "Browse for key…", Height = 34, Margin = new Thickness(0,0,0,16), Background = Brush("#401731"), Foreground = Foreground, BorderBrush = Brush("#4E2B41") };
         browse.Click += (_,_) => { var d = new OpenFileDialog { Title = "Select SSH private key", CheckFileExists = true }; if (d.ShowDialog(this) == true) key.Text = d.FileName; };
         root.Children.Add(browse);
-        root.Children.Add(new TextBlock { Text = "Passwords and key passphrases are requested when connecting and are not saved in this profile.", Foreground = Brush("#AAA2B8"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,0,18) });
+        root.Children.Add(new TextBlock { Text = "Passwords and key passphrases are requested when connecting and are not saved in this profile.", Foreground = Brush("#D2BCCD"), TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0,0,0,18) });
         var actions = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        var cancel = new Button { Content = "Cancel", Width = 90, Height = 36, Margin = new Thickness(0,0,8,0), Background = Brush("#292632"), Foreground = Foreground };
+        var cancel = new Button { Content = "Cancel", Width = 90, Height = 36, Margin = new Thickness(0,0,8,0), Background = Brush("#281925"), Foreground = Foreground };
         cancel.Click += (_,_) => { DialogResult = false; };
-        var save = new Button { Content = "Save connection", Width = 130, Height = 36, Background = Brush("#7652C8"), Foreground = Brushes.White, FontWeight = FontWeights.SemiBold };
+        var save = new Button { Content = "Save connection", Width = 130, Height = 36, Background = Brush("#AC105C"), Foreground = Brushes.White, FontWeight = FontWeights.SemiBold };
         save.Click += (_,_) => SaveProfile();
         actions.Children.Add(cancel); actions.Children.Add(save); root.Children.Add(actions);
         Content = new ScrollViewer { Content = root, VerticalScrollBarVisibility = ScrollBarVisibility.Auto, HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled };
@@ -95,9 +95,9 @@ internal sealed class HostEditorWindow : Window
 
     private static void AddField(Panel panel, string title, Control input)
     {
-        panel.Children.Add(new TextBlock { Text = title, FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = Brush("#A99FB8"), Margin = new Thickness(0,0,0,5) });
+        panel.Children.Add(new TextBlock { Text = title, FontSize = 10, FontWeight = FontWeights.SemiBold, Foreground = Brush("#D2BCCD"), Margin = new Thickness(0,0,0,5) });
         input.Margin = new Thickness(0,0,0,13); panel.Children.Add(input);
     }
-    private static TextBox Field(string value = "") => new() { Text = value, Height = 34, Padding = new Thickness(9,6,9,6), Background = Brush("#24212D"), Foreground = Brush("#F3F0FA"), BorderBrush = Brush("#494253") };
+    private static TextBox Field(string value = "") => new() { Text = value, Height = 34, Padding = new Thickness(9,6,9,6), Background = Brush("#281925"), Foreground = Brush("#FFF6FB"), BorderBrush = Brush("#4E2B41") };
     private static SolidColorBrush Brush(string value) => new((Color)ColorConverter.ConvertFromString(value)!);
 }

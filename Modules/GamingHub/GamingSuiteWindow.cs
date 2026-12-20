@@ -30,10 +30,10 @@ internal sealed class GamingSuiteWindow : Window
     private bool loading;
     private string? lastGameId;
     private GameEntry? Current => gamePicker.SelectedItem as GameEntry;
-    private static readonly Brush Bg = new SolidColorBrush(Color.FromRgb(16, 12, 22));
-    private static readonly Brush Panel = new SolidColorBrush(Color.FromRgb(29, 21, 38));
+    private static readonly Brush Bg = new SolidColorBrush(Color.FromRgb(9, 7, 12));
+    private static readonly Brush Panel = new SolidColorBrush(Color.FromRgb(30, 19, 29));
     private static readonly Brush Ink = Brushes.White;
-    private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(190, 174, 200));
+    private static readonly Brush Muted = new SolidColorBrush(Color.FromRgb(210, 188, 205));
 
     public GamingSuiteWindow(Window owner, LibraryData library, Action saveLibrary, Func<Task<BenchmarkResult?>> benchmark, bool openProfile)
     {

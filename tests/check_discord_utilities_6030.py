@@ -7,7 +7,7 @@ assert 'void SetUtility(UtilityPresenceStage stage);' in sdk
 for text in ['int UtilityPermissions=0','UtilityAllowed(prefs,id)','ValidUtilityStage(id,value)','UtilitySnapshot(prefs,id,utility)','"Monitoring system"','"Processing images"','"Converting media"']:assert text in c,text
 for text in ['IModuleUtilityPresenceHost','old.Utility==stage?old.Order','PresencePolicy.UtilityAllowed(preferences,x.Id)','owner.active.Remove(this)','selected.Utility']:assert text in s,text
 assert 'void SetUtility(UtilityPresenceStage stage)' in s
-module=read(r/'Modules/SystemMonitor/SystemMonitorModule.cs'); monitor=read(r/'Modules/SystemMonitor/MonitorWindow.cs'); view=read(r/'Modules/SharedConversion/StudioView.cs')
+module=read(r/'Modules/SystemMonitor/SystemMonitorModule.cs'); monitor=read(r/'Modules/SystemMonitor/MonitorWindow.cs'); view=read(r/'Modules/MediaConverter/SharedConversion/StudioView.cs')
 assert 'IModuleSessionAware' in module and 'new MonitorWindow(session)' in module
 for text in ['Render(s);ReportMonitoring(true)','if(paused){ReportMonitoring(false)','StateChanged+=(_,_)=>{if(WindowState==WindowState.Minimized)ReportMonitoring(false);}','closed=true;ReportMonitoring(false)','catch(OperationCanceledException){ReportMonitoring(false);}','active!=sampler||WindowState==WindowState.Minimized']:assert text in monitor,text
 assert 'try{ReportUtility(true);activity=session?.Activity.Begin' in view

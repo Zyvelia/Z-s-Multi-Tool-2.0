@@ -17,7 +17,7 @@ using ZModuleSdk;
 namespace ZRemoteHub;
 internal sealed class HubWindow : Window
 {
-    private static readonly Brush Bg=new SolidColorBrush(Color.FromRgb(16,12,22)),PanelColor=new SolidColorBrush(Color.FromRgb(28,21,37)),Field=new SolidColorBrush(Color.FromRgb(39,29,49)),Line=new SolidColorBrush(Color.FromRgb(74,54,91)),Ink=new SolidColorBrush(Color.FromRgb(237,242,255)),Muted=new SolidColorBrush(Color.FromRgb(166,180,204)),Accent=new SolidColorBrush(Color.FromRgb(200,153,244));
+    private static readonly Brush Bg=new SolidColorBrush(Color.FromRgb(9,7,12)),PanelColor=new SolidColorBrush(Color.FromRgb(30,19,29)),Field=new SolidColorBrush(Color.FromRgb(40,25,37)),Line=new SolidColorBrush(Color.FromRgb(78,43,65)),Ink=new SolidColorBrush(Color.FromRgb(255,246,251)),Muted=new SolidColorBrush(Color.FromRgb(210,188,205)),Accent=new SolidColorBrush(Color.FromRgb(255,117,184));
     private sealed record AddressChoice(IPAddress Address,string Label){public override string ToString()=>Label;}
     private readonly IRemoteHost host;private HubServer? server;private readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromMilliseconds(750)};
     private readonly CancellationTokenSource lifetime=new();private bool starting,closed,reserving;private string? deniedPrefix;
@@ -32,9 +32,9 @@ internal sealed class HubWindow : Window
     private Button fixAccess=null!,copyFix=null!;
     private Button cancelInvite=null!,revokeAll=null!;
     internal HubWindow(IRemoteHost host){
-        this.host=host;Title="Z Remote Hub · v1.2.2";Width=1160;Height=790;MinWidth=920;MinHeight=680;WindowStartupLocation=WindowStartupLocation.CenterOwner;Background=Bg;Foreground=Ink;FontFamily=new FontFamily("Segoe UI");UseLayoutRounding=true;SnapsToDevicePixels=true;
+        this.host=host;Title="Z Remote Hub · v1.2.2";Width=1160;Height=790;MinWidth=920;MinHeight=680;WindowStartupLocation=WindowStartupLocation.CenterOwner;Background=ZyStyle.Canvas;Foreground=Ink;FontFamily=new FontFamily("Segoe UI");UseLayoutRounding=true;SnapsToDevicePixels=true;
         var root=new DockPanel{Margin=new Thickness(14)};Content=root;
-        var heading=new StackPanel{Margin=new Thickness(6,0,6,6)};Add(heading,T("Z / NETWORK   ·   REMOTE HUB 1.2.2",12,Accent,true),T("Remote Hub",26,Ink,true),T("Temporary browser access · independent of persistent mobile pairing",13,Muted));DockPanel.SetDock(heading,Dock.Top);root.Children.Add(heading);
+        var heading=new StackPanel{Margin=new Thickness(6,0,6,6)};Add(heading,T("ZMT  /  NETWORK   ·   REMOTE HUB 1.2.2",12,Accent,true),ZyStyle.Title(T("Remote Hub",26,Ink,true),ZyStyle.Remote),T("Temporary browser access · independent of persistent mobile pairing",13,Muted));DockPanel.SetDock(heading,Dock.Top);root.Children.Add(heading);
         notice.Margin=new Thickness(8,5,8,0);notice.MaxHeight=56;DockPanel.SetDock(notice,Dock.Bottom);root.Children.Add(notice);
         var body=new Grid();body.ColumnDefinitions.Add(new(){Width=new GridLength(310),MinWidth=270});body.ColumnDefinitions.Add(new(){Width=new GridLength(1,GridUnitType.Star),MinWidth=400});root.Children.Add(body);
         var connection=new DockPanel();var controls=new StackPanel();Add(controls,T("BROWSER SESSION",12,Accent,true),state,tailStatus,T("Listen address",12,Muted));addresses.Background=Field;addresses.Foreground=Ink;addresses.BorderBrush=Line;addresses.Margin=new Thickness(0,0,0,6);addresses.MinHeight=34;controls.Children.Add(addresses);
@@ -71,7 +71,7 @@ internal sealed class HubWindow : Window
     private static void Add(Panel p,params UIElement[] children){foreach(var c in children)p.Children.Add(c);}
     private Button Btn(string text,Action action,string style=ModuleDesign.ButtonStyle){var b=ModuleDesign.Use(new Button{Content=text,Background=Field,Foreground=Ink,BorderBrush=Line,Padding=new Thickness(12,8,12,8),Margin=new Thickness(0,0,7,8)},style);b.Click+=(_,_)=>{try{action();}catch(Exception ex){notice.Text=ex.Message;}};return b;}
     private static TextBox StyleField(TextBox x){x.Background=Field;x.Foreground=Ink;x.CaretBrush=Ink;x.BorderBrush=Line;x.Padding=new Thickness(8);x.Margin=new Thickness(0,0,0,8);return x;}
-    private static Border Card(UIElement content)=>new(){Child=content,Background=PanelColor,BorderBrush=Line,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(14),Padding=new Thickness(16),Margin=new Thickness(6)};
+    private static Border Card(UIElement content)=>new(){Child=content,Background=ZyStyle.Card,BorderBrush=Line,BorderThickness=new Thickness(1),CornerRadius=new CornerRadius(14),Padding=new Thickness(16),Margin=new Thickness(6)};
     private static bool TailAddress(IPAddress a){var b=a.GetAddressBytes();return b.Length==4&&b[0]==100&&b[1]>=64&&b[1]<=127;}
     private void RefreshAddresses(){if(server!=null||starting||reserving)return;var list=new List<AddressChoice>{new(IPAddress.Loopback,"127.0.0.1 · This PC only")};foreach(var nic in NetworkInterface.GetAllNetworkInterfaces().Where(n=>n.OperationalStatus==OperationalStatus.Up&&(n.Name.Contains("Tailscale",StringComparison.OrdinalIgnoreCase)||n.Description.Contains("Tailscale",StringComparison.OrdinalIgnoreCase))))foreach(var a in nic.GetIPProperties().UnicastAddresses.Select(x=>x.Address).Where(a=>a.AddressFamily==AddressFamily.InterNetwork&&TailAddress(a)))if(list.All(x=>!x.Address.Equals(a)))list.Add(new(a,$"{a} · {nic.Name}"));var previous=(addresses.SelectedItem as AddressChoice)?.Address;addresses.ItemsSource=list;addresses.SelectedItem=list.FirstOrDefault(x=>x.Address.Equals(previous))??list.Last();tailStatus.Text=list.Count>1?"Tailscale IPv4 adapter detected · verify tailnet connectivity separately.":"No active Tailscale IPv4 adapter detected. Loopback testing available.";}
     private async void Start(){

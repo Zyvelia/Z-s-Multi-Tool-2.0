@@ -14,7 +14,7 @@ using ZModuleSdk;
 namespace ZSecureVault;
 internal sealed partial class VaultWindow : UserControl
 {
-    private static readonly Brush BackgroundBrush=Brush("#100D16"),Surface=Brush("#1B1523"),InputBrush=Brush("#241C2D"),Ink=Brush("#F5EDF9"),Muted=Brush("#C1B1CD"),Accent=Brush("#D6A1FF"),Line=Brush("#54405F");
+    private static readonly Brush BackgroundBrush=Brush("#09070C"),Surface=Brush("#1D131D"),InputBrush=Brush("#281925"),Ink=Brush("#FFF6FB"),Muted=Brush("#D2BCCD"),Accent=Brush("#FF75B8"),Line=Brush("#4E2B41");
     private VaultStore store; private readonly string vaultPath; private readonly FileStream lease; private readonly DispatcherTimer timer=new(){Interval=TimeSpan.FromSeconds(1)};
     private readonly Grid shell=new(){ClipToBounds=true};
     private VaultAuthentication? authentication;
@@ -141,11 +141,11 @@ internal sealed partial class VaultWindow : UserControl
         Reset();shell.Background=VaultDoorArt.Chamber();
         var visual=Stack();visual.MaxWidth=420;visual.HorizontalAlignment=HorizontalAlignment.Center;visual.VerticalAlignment=VerticalAlignment.Center;
         var door=new VaultDoorArt{Quality=preferences.Quality,Tier=0,UnlockScene=true,Width=340,Height=340,HorizontalAlignment=HorizontalAlignment.Center};unlockDoor=door;
-        var title=Text("Z / SECURE VAULT",23,Accent,true);title.TextAlignment=TextAlignment.Center;
+        var title=Text("ZMT  /  SECURE VAULT",23,Accent,true);title.TextAlignment=TextAlignment.Center;
         var subtitle=Text("Encrypted credentials · Local storage",13,Muted);subtitle.TextAlignment=TextAlignment.Center;
         Add(visual,door,title,subtitle);
         var p=Stack();p.MaxWidth=460;p.MinWidth=0;p.VerticalAlignment=VerticalAlignment.Center;
-        Add(p,Text("Z / SECURITY · 2.1.3",12,Accent,true),Text(store.Exists?"Unlock Secure Vault":"Create Secure Vault",30,Ink,true),Text(store.Exists?"Enter your master password to decrypt your local vault.":"Choose a long, unique master password. There is no password recovery.",14,Muted));
+        Add(p,Text("ZMT  /  SECURITY · 2.1.3",12,Accent,true),Text(store.Exists?"Unlock Secure Vault":"Create Secure Vault",30,Ink,true),Text(store.Exists?"Enter your master password to decrypt your local vault.":"Choose a long, unique master password. There is no password recovery.",14,Muted));
         master=Secret();master.MinHeight=44;System.Windows.Automation.AutomationProperties.SetName(master,"Master password");Add(p,Text("Master password",13,Muted),master);
         // Do not display a strength tier for an existing vault's master password at unlock.
         if(!store.Exists){StrengthHint(master,p,true);confirm=Secret();Add(p,Text("Confirm master password",13,Muted),confirm);}
@@ -221,7 +221,7 @@ internal sealed partial class VaultWindow : UserControl
         void Menu(string label,Action action){var item=new MenuItem{Header=label};item.SetResourceReference(StyleProperty,"Z.ModuleActions.Item");item.Click+=(_,_)=>{if(store.Unlocked&&!editing)action();};menu.Items.Add(item);}
         Menu("Change master password",ChangeMaster);Menu("Export encrypted backup",Export);Menu("Restore encrypted backup…",ShowRecovery);more.ContextMenu=menu;more.Click+=(_,_)=>{menu.PlacementTarget=more;menu.Placement=System.Windows.Controls.Primitives.PlacementMode.Bottom;menu.IsOpen=true;};
         var lockNow=Action("Lock now",()=>{Lock();unlockDoor?.PlayEvent(VaultDoorEvent.Closing);});ModuleDesign.Use(lockNow,ModuleDesign.PrimaryStyle);var settingsButton=Action("Settings",ShowSettings);libraryActions.AddRange(new[]{add,audit,more,settingsButton});privacyButton=Action("Hide private info",TogglePrivacy);UpdatePrivacyButton();Add(actions,privacyButton,audit,more,settingsButton,lockNow);
-        var brand=new DockPanel();var header=Stack();var title=Text("Secure Vault",23,Ink,true);title.Margin=new Thickness(0,0,0,2);var sub=Text("Local encrypted credentials and authenticator codes",11,Muted);sub.Margin=new Thickness(0);Add(header,Text("Z / SECURITY · 2.1.3",11,Accent,true),title,sub);brand.Children.Add(header);DockPanel.SetDock(brand,Dock.Top);hero.Children.Add(brand);hero.Children.Add(actions);hero.SizeChanged+=(_,e)=>{bool wide=e.NewSize.Width>=920;DockPanel.SetDock(brand,wide?Dock.Left:Dock.Top);actions.HorizontalAlignment=wide?HorizontalAlignment.Right:HorizontalAlignment.Left;};var heroCard=Panel(hero);heroCard.Background=VaultDoorArt.PanelGlow();top.Children.Add(heroCard);
+        var brand=new DockPanel();var header=Stack();var title=ZyStyle.Title(Text("Secure Vault",23,Ink,true),ZyStyle.Vault);title.Margin=new Thickness(0,0,0,2);var sub=Text("Local encrypted credentials and authenticator codes",11,Muted);sub.Margin=new Thickness(0);Add(header,Text("ZMT  /  SECURITY · 2.1.3",11,Accent,true),title,sub);brand.Children.Add(header);DockPanel.SetDock(brand,Dock.Top);hero.Children.Add(brand);hero.Children.Add(actions);hero.SizeChanged+=(_,e)=>{bool wide=e.NewSize.Width>=920;DockPanel.SetDock(brand,wide?Dock.Left:Dock.Top);actions.HorizontalAlignment=wide?HorizontalAlignment.Right:HorizontalAlignment.Left;};var heroCard=Panel(hero);heroCard.Background=VaultDoorArt.PanelGlow();top.Children.Add(heroCard);
         var stats=new System.Windows.Controls.Primitives.UniformGrid{Columns=4};libraryStats=stats;stats.Children.Add(Stat("Total entries","◇",out var total));totalStat=total;stats.Children.Add(Stat("Favorites","★",out var fav));favoriteStat=fav;stats.Children.Add(Stat("Categories","▤",out var cat));categoryStat=cat;stats.Children.Add(Stat("Local security audit","✓",out var check));auditStat=check;top.Children.Add(stats);shell.Children.Add(top);
         var area=new Grid();libraryArea=area;area.ColumnDefinitions.Add(new ColumnDefinition{Width=libraryWidth,MinWidth=200,MaxWidth=430});area.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(6)});area.ColumnDefinitions.Add(new ColumnDefinition{Width=new GridLength(1,GridUnitType.Star),MinWidth=0});Grid.SetRow(area,1);shell.Children.Add(area);
         var left=new DockPanel();var filters=Stack();var libraryHeader=new DockPanel();DockPanel.SetDock(add,Dock.Right);libraryHeader.Children.Add(add);libraryHeader.Children.Add(Text("Library",18,Ink,true));search=Field();search.IsEnabled=!privacyHidden;search.ToolTip="Search title, username, website, category, folder or tags";System.Windows.Automation.AutomationProperties.SetName(search,"Search vault entries");favorites=new CheckBox{Content="Favorites only",Margin=new Thickness(0,3,0,5)};categories=new ComboBox{DisplayMemberPath="Label",Margin=new Thickness(0,0,0,5),MinHeight=32,IsEnabled=!privacyHidden};libraryCount=Text("",11,Muted);libraryCount.Margin=new Thickness(0,2,0,5);Add(filters,libraryHeader,Text("Search entries",11,Muted),search,categories,BuildOrganizationFilters(),favorites,libraryCount);DockPanel.SetDock(filters,Dock.Top);left.Children.Add(filters);
@@ -355,7 +355,7 @@ internal sealed partial class VaultWindow : UserControl
         if(store.Unlocked)Lock();
         Reset();shell.Background=VaultDoorArt.Backdrop();
         var form=Stack();form.MaxWidth=620;form.Margin=new Thickness(16);
-        Add(form,Text("Z / SECURITY · RECOVERY",12,Accent,true),Text("Restore encrypted backup",26,Ink,true),
+        Add(form,Text("ZMT  /  SECURITY · RECOVERY",12,Accent,true),Text("Restore encrypted backup",26,Ink,true),
             Text("Choose an existing .zvault file. Its original master password is required. This replaces the whole vault; entries are not merged.",14,Muted),
             Text("If a current vault exists, an encrypted recovery copy will be saved before replacement, even if the current file is damaged.",13,Muted));
         string? source=null;

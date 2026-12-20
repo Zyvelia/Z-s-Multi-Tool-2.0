@@ -15,19 +15,19 @@ internal sealed class SshKeyManagerWindow : Window
     {
         Title = "SSH key manager"; Width = 540; Height = 330; MinWidth = 500; MinHeight = 300;
         WindowStartupLocation = WindowStartupLocation.CenterOwner;
-        Background = Brush("#17151F"); Foreground = Brush("#F3F0FA");
+        Background = Brush("#09070C"); Foreground = Brush("#FFF6FB");
         var root = new StackPanel { Margin = new Thickness(22) };
-        root.Children.Add(new TextBlock { Text = "SSH KEY MANAGER", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Brush("#A78AE8") });
+        root.Children.Add(new TextBlock { Text = "SSH KEY MANAGER", FontSize = 11, FontWeight = FontWeights.Bold, Foreground = Brush("#FF75B8") });
         root.Children.Add(new TextBlock { Text = "Generate an RSA key pair", FontSize = 23, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 5, 0, 12) });
-        root.Children.Add(new TextBlock { Text = "Creates a 3072-bit RSA private key in PEM format and a matching OpenSSH .pub file. Add the public key to the remote account's ~/.ssh/authorized_keys file, then select the private key in your saved host profile.", TextWrapping = TextWrapping.Wrap, Foreground = Brush("#AAA2B8"), Margin = new Thickness(0, 0, 0, 18) });
-        var comment = new TextBox { Text = Environment.UserName + "@ZMultiTool", Height = 34, Padding = new Thickness(9, 6, 9, 6), Background = Brush("#24212D"), Foreground = Brush("#F3F0FA"), BorderBrush = Brush("#494253") };
-        root.Children.Add(new TextBlock { Text = "PUBLIC KEY COMMENT", FontSize = 10, Foreground = Brush("#A99FB8"), Margin = new Thickness(0, 0, 0, 5) });
+        root.Children.Add(new TextBlock { Text = "Creates a 3072-bit RSA private key in PEM format and a matching OpenSSH .pub file. Add the public key to the remote account's ~/.ssh/authorized_keys file, then select the private key in your saved host profile.", TextWrapping = TextWrapping.Wrap, Foreground = Brush("#D2BCCD"), Margin = new Thickness(0, 0, 0, 18) });
+        var comment = new TextBox { Text = Environment.UserName + "@ZMultiTool", Height = 34, Padding = new Thickness(9, 6, 9, 6), Background = Brush("#281925"), Foreground = Brush("#FFF6FB"), BorderBrush = Brush("#4E2B41") };
+        root.Children.Add(new TextBlock { Text = "PUBLIC KEY COMMENT", FontSize = 10, Foreground = Brush("#D2BCCD"), Margin = new Thickness(0, 0, 0, 5) });
         root.Children.Add(comment);
         root.Children.Add(new TextBlock { Text = "The private key will be encrypted with a passphrase before it is saved. Keep the passphrase separate from the key file.", TextWrapping = TextWrapping.Wrap, Foreground = Brush("#D7B77B"), Margin = new Thickness(0, 13, 0, 18) });
         var buttons = new StackPanel { Orientation = Orientation.Horizontal, HorizontalAlignment = HorizontalAlignment.Right };
-        var close = new Button { Content = "Close", Width = 90, Height = 36, Margin = new Thickness(0, 0, 8, 0), Background = Brush("#292632"), Foreground = Foreground };
+        var close = new Button { Content = "Close", Width = 90, Height = 36, Margin = new Thickness(0, 0, 8, 0), Background = Brush("#281925"), Foreground = Foreground };
         close.Click += (_, _) => Close();
-        var generate = new Button { Content = "Generate key pair…", Width = 155, Height = 36, Background = Brush("#7652C8"), Foreground = Brushes.White, FontWeight = FontWeights.SemiBold };
+        var generate = new Button { Content = "Generate key pair…", Width = 155, Height = 36, Background = Brush("#AC105C"), Foreground = Brushes.White, FontWeight = FontWeights.SemiBold };
         generate.Click += (_, _) => Generate(comment.Text);
         buttons.Children.Add(close); buttons.Children.Add(generate); root.Children.Add(buttons); Content = root;
     }

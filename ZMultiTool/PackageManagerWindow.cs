@@ -41,6 +41,7 @@ internal sealed class PackageManagerWindow : Window
     private void Refresh(){
         rows.Children.Clear();string query=search.Text.Trim();
         foreach(var id in packages.InventoryIds()){
+            if(ModulePackages.CurrentId(id)!=id)continue;
             bool installed=packages.HasInstalled(id),previous=packages.HasPrevious(id),active=hasSession(id),locked=requiresRestart(id);
             if(installedOnly.IsChecked==true&&!installed&&!previous&&!active)continue;
             if(query.Length>0&&!id.Contains(query,StringComparison.OrdinalIgnoreCase)&&!DisplayName(id).Contains(query,StringComparison.OrdinalIgnoreCase))continue;

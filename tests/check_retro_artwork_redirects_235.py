@@ -1,7 +1,7 @@
 from pathlib import Path
 import json
 root=Path(__file__).resolve().parents[1]
-cache=(root/'Modules/Emulator/ArtworkCache.cs').read_text()
+cache=(root/'Modules/GamingHub/Emulator/ArtworkCache.cs').read_text()
 proj=(root/'Modules/GamingHub/ZGamingHub.csproj').read_text()
 manifest=json.loads((root/'Modules/GamingHub/manifest.json').read_text())
 assert 'MaxRedirects=5' in cache

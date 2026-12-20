@@ -9,11 +9,9 @@ $specs=@(
  @{id='quick-send';folder='QuickSend';project='ZQuickSend';type='ZQuickSend.QuickSendModule';deps=@('QRCoder.dll')},
  @{id='remote-hub';folder='RemoteHub';project='ZRemoteHub';type='ZRemoteHub.RemoteHubModule';deps=@('QRCoder.dll')},
  @{id='ai-chat';folder='AiChat';project='ZAiChat';type='ZAiChat.AiChatModule';deps=@()},
- @{id='emulator';folder='Emulator';project='ZEmulator';type='ZEmulator.EmulatorModule';deps=@()},
  @{id='system-monitor';folder='SystemMonitor';project='ZSystemMonitor';type='ZSystemMonitor.SystemMonitorModule';deps=@()},
  @{id='gaming-hub';folder='GamingHub';project='ZGamingHub';type='ZGamingHub.GamingHubModule';deps=@()},
- @{id='notes';folder='Notes';project='ZNotes';type='ZNotes.NotesModule';deps=@()},
- @{id='game-server-manager';folder='GameServerManager';project='ZGameServer';type='ZGameServer.ServerModule';deps=@()}
+ @{id='notes';folder='Notes';project='ZNotes';type='ZNotes.NotesModule';deps=@()}
 )
 # Additional native projects are opt-in source manifests with one .csproj and optional dependencies array.
 foreach($folder in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'Modules') -Directory){
@@ -21,9 +19,7 @@ foreach($folder in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'Modules'
  $m=Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json
  if(@($specs | Where-Object {$_.id -eq $m.id}).Count -gt 0){continue}
  # The unified converter replaces Image Studio for new default builds. Explicit legacy builds remain supported.
- if($m.id -eq 'image-studio' -and $Module -ne 'image-studio'){continue}
- if($m.id -eq 'process-commander' -and $Module -ne 'process-commander'){continue}
- if($m.id -eq 'media-downloader' -and $Module -ne 'media-downloader'){continue}
+ if($m.id -in @('emulator','game-server-manager','image-studio','process-commander','media-downloader')){continue}
  if($m.runtime -ne 'dotnet-wpf' -or $m.sdk -ne 1){continue}
  if($m.id -cnotmatch '^[a-z0-9][a-z0-9-]{0,63}$' -or $m.id -match '^(con|prn|aux|nul|com[0-9]|lpt[0-9]|all)$'){throw "Invalid module ID: $($m.id)"}
  if($m.entry -notmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,119}\.dll$' -or $m.type -cnotmatch '^[A-Za-z_][A-Za-z0-9_.]{0,239}$'){throw "Invalid entry/type: $($m.id)"}
@@ -34,8 +30,6 @@ foreach($folder in Get-ChildItem -LiteralPath (Join-Path $PSScriptRoot 'Modules'
  foreach($f in $files){if($f -notmatch '^[A-Za-z0-9_][A-Za-z0-9_.-]{0,119}\.dll$' -or $f.Contains('..') -or $f -match '^(con|prn|aux|nul|com[0-9]|lpt[0-9])\.' -or $f -in @('ZModuleSdk.dll','ZMultiTool.dll')){throw "Invalid DLL name: $f"}}
  $specs+=@{id=$m.id;folder=$folder.Name;project=$projects[0].BaseName;entry=$m.entry;type=$m.type;deps=$deps}
 }
-# Legacy gaming packages remain explicitly buildable, but are not default outputs.
-if($Module -eq 'all'){$specs=@($specs | Where-Object {$_.id -notin @('emulator','game-server-manager')})}
 if($Module -ne 'all' -and @($specs | Where-Object {$_.id -eq $Module}).Count -ne 1){throw "Unknown module: $Module"}
 $out=Join-Path $PSScriptRoot 'Packages'; New-Item -ItemType Directory -Force -Path $out | Out-Null
 $succeeded=[System.Collections.Generic.List[string]]::new()

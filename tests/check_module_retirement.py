@@ -16,10 +16,10 @@ for old,(new,minver,name) in mapping.items():
         assert old not in manifests
         assert (r/'Modules/MediaCenter/Downloader/DownloaderModule.cs').is_file()
         continue
-    assert old in manifests
+    assert old not in manifests
 active=set(manifests)-{k for k in mapping if k in manifests}
-assert active=={'ai-chat','application-manager','gaming-hub','media-player','media-converter-studio','system-monitor','notes','quick-send','remote-hub','secure-vault'}
-assert len(set(mapping)&set(manifests))==4
+assert active=={'ai-chat','application-manager','gaming-hub','media-player','media-converter-studio','system-monitor','notes','quick-send','remote-hub','secure-vault','ssh-manager'}
+assert len(set(mapping)&set(manifests))==0
 assert 'ModuleRetirement.Reason(id,version)' in read('MainWindow.xaml.cs')
 assert 'ReplacementLabel(id)' in read('MainWindow.xaml.cs')
 assert 'ReplacementLabel(info.Id)' in read('MainWindow.Bulk.cs')
@@ -32,18 +32,13 @@ assert 'Owned(next)' in policy and '=="stable"' in policy and 'v>=r.Minimum' in 
 assert 'Click="UnlistMergedModules"' in read('MainWindow.xaml')
 ET.fromstring(read('MainWindow.xaml'));assert ET.parse(p/'PublisherStudio.csproj').find('.//Version').text=='1.2.4'
 # Verify that retired components are actually compiled into their merged replacements.
-gaming=ET.parse(r/'Modules/GamingHub/ZGamingHub.csproj')
-gaming_includes={x.get('Include','') for x in gaming.iter('Compile')}
-assert any(x.startswith('../Emulator/') for x in gaming_includes)
-assert any(x.startswith('../GameServerManager/') for x in gaming_includes)
+assert (r/'Modules/GamingHub/Emulator/EmulatorWindow.cs').is_file()
+assert (r/'Modules/GamingHub/GameServerManager/ServerWindow.cs').is_file()
 assert 'IRemoteEmulatorComponent' in (r/'Modules/GamingHub/GamingHubModule.cs').read_text()
 assert 'IRemoteServerModule' in (r/'Modules/GamingHub/GamingHubModule.cs').read_text()
-system=ET.parse(r/'Modules/SystemMonitor/ZSystemMonitor.csproj')
-system_includes={x.get('Include','') for x in system.iter('Compile')}
-assert any(x.startswith('../ProcessCommander/') for x in system_includes)
+assert (r/'Modules/SystemMonitor/Management/StudioView.cs').is_file()
 assert 'new StudioView(owner,session,true)' in (r/'Modules/SystemMonitor/MonitorWindow.cs').read_text()
-converter=ET.parse(r/'Modules/MediaConverter/ZMediaConverter.csproj')
-assert any(x.get('Include')=='../SharedConversion/*.cs' for x in converter.iter('Compile'))
+assert (r/'Modules/MediaConverter/SharedConversion/ConversionEngine.cs').is_file()
 unified=(r/'Modules/MediaConverter/UnifiedStudioView.cs').read_text()
 assert 'ImageModes' in unified and 'GIF animation' in unified and 'Contact sheet' in unified
 media=(r/'Modules/MediaCenter/manifest.json')
@@ -51,4 +46,4 @@ media_json=json.loads(media.read_text())
 assert media_json['type']=='ZMediaCenter.MediaModule'
 assert (r/'Modules/MediaCenter/Downloader/DownloaderModule.cs').is_file()
 assert 'Publisher inventory:' in read('MainWindow.xaml.cs')
-print('PASS: 10 active publisher modules; 4 legacy manifests map into Gaming Center, Conversion Studio and System Center; Media Downloader is embedded in Media Center; merged source inclusion verified.')
+print('PASS: 11 current modules, 5 absorbed IDs and no separate retired manifests.')

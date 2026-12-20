@@ -23,7 +23,7 @@ internal sealed class SftpBrowserWindow : Window
     private readonly ProgressBar transferProgress = new();
     private bool busy;
     private string currentPath = "/";
-    private readonly SolidColorBrush bg = B("#17151F"), panel = B("#211E2A"), field = B("#292532"), ink = B("#F2EFF8"), muted = B("#AAA2B8"), line = B("#40394C"), accent = B("#8B65DB");
+    private readonly SolidColorBrush bg = B("#09070C"), panel = B("#1D131D"), field = B("#281925"), ink = B("#FFF6FB"), muted = B("#D2BCCD"), line = B("#4E2B41"), accent = B("#AC105C");
 
     public SftpBrowserWindow(SftpClient client, HostProfile profile, Action? onClosed = null)
     {

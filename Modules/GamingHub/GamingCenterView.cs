@@ -59,7 +59,7 @@ internal sealed class GamingCenterView : UserControl
         SetResourceReference(BackgroundProperty,ModuleTheme.Background);SetResourceReference(ForegroundProperty,ModuleTheme.Text);
         var rootPanel=new DockPanel{Margin=new Thickness(8)};Content=rootPanel;
         var header=new DockPanel{Margin=new Thickness(0,0,0,6)};DockPanel.SetDock(header,Dock.Top);rootPanel.Children.Add(header);
-        var title=ModuleDesign.Heading("Gaming Center");DockPanel.SetDock(title,Dock.Left);header.Children.Add(title);
+        var title=ZyStyle.Title(ModuleDesign.Heading("Gaming Center"),ZyStyle.Games);DockPanel.SetDock(title,Dock.Left);header.Children.Add(title);
         var tools=new WrapPanel{HorizontalAlignment=HorizontalAlignment.Right};header.Children.Add(tools);
         pcAreaButton=Btn("PC Library",()=>ShowArea(false));retroAreaButton=Btn("Retro Gaming",()=>ShowArea(true));tools.Children.Add(pcAreaButton);tools.Children.Add(retroAreaButton);tools.Children.Add(Btn("Retro Studio",ShowRetroStudio));tools.Children.Add(Btn("Servers",ShowServers));tools.Children.Add(Btn("Mods",ShowMods));
         tools.Children.Add(WorkspaceControls.ActionMenu("More tools",Guard,("Manage PC games / discover",ShowPc),("Manage ROMs / add games",ShowRom),("Refresh combined library",ShowLibrary)));

@@ -49,12 +49,12 @@ public sealed class SshManagerWindow : Window
     private readonly TextBox search = new();
     private readonly ComboBox groupFilter = new();
     private bool updatingGroupFilter;
-    private readonly SolidColorBrush bg = B("#17151F"), panel = B("#211E2A"), field = B("#292532"), ink = B("#F2EFF8"), muted = B("#AAA2B8"), line = B("#40394C"), accent = B("#8B65DB");
+    private readonly SolidColorBrush bg = B("#09070C"), panel = B("#1D131D"), field = B("#281925"), ink = B("#FFF6FB"), muted = B("#D2BCCD"), line = B("#4E2B41"), accent = B("#AC105C");
 
     public SshManagerWindow()
     {
         Title = "Z SSH Manager"; Width = 1180; Height = 760; MinWidth = 900; MinHeight = 600;
-        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = bg; Foreground = ink;
+        WindowStartupLocation = WindowStartupLocation.CenterOwner; Background = ZyStyle.Canvas; Foreground = ink;
         foreach (var h in store.Load()) hosts.Add(h);
         BuildUi(); RefreshGroupFilter(); RefreshHosts();
         Closed += (_,_) => { foreach (var s in sessions.ToArray()) CloseSession(s); };
@@ -68,7 +68,7 @@ public sealed class SshManagerWindow : Window
         var header = new DockPanel { Margin = new Thickness(0,0,0,16) };
         var titleStack = new StackPanel();
         titleStack.Children.Add(new TextBlock { Text = "Z SSH MANAGER", FontSize = 12, FontWeight = FontWeights.Bold, Foreground = accent });
-        titleStack.Children.Add(new TextBlock { Text = "Remote connections", FontSize = 25, FontWeight = FontWeights.SemiBold, Foreground = ink });
+        titleStack.Children.Add(ZyStyle.Title(new TextBlock { Text = "Remote connections", FontSize = 25, FontWeight = FontWeights.SemiBold, Foreground = ink },ZyStyle.Terminal));
         titleStack.Children.Add(new TextBlock { Text = "Saved hosts · SSH terminal sessions · local connection profiles", FontSize = 12, Foreground = muted });
         header.Children.Add(titleStack);
         status.Text = "Ready"; status.Foreground = muted; status.VerticalAlignment = VerticalAlignment.Center; status.FontSize = 12;
@@ -293,7 +293,7 @@ public sealed class SshManagerWindow : Window
                 : CreateSshClient(profile, targetHost, targetPort, BuildAuthentication(profile,password,passphrase));
             await Task.Run(()=>targetClient.Connect());
             targetShell=targetClient.CreateShellStream("xterm-256color",120,35,1200,800,4096);
-            var output=new RichTextBox{IsReadOnly=true,IsUndoEnabled=false,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,Background=B("#100F16"),Foreground=B("#E8E2F3"),BorderThickness=new Thickness(0),FontFamily=new FontFamily("Consolas"),FontSize=13,Padding=new Thickness(12),Document=new FlowDocument{PagePadding=new Thickness(0)}};
+            var output=new RichTextBox{IsReadOnly=true,IsUndoEnabled=false,VerticalScrollBarVisibility=ScrollBarVisibility.Auto,HorizontalScrollBarVisibility=ScrollBarVisibility.Auto,Background=B("#09070C"),Foreground=B("#E8E2F3"),BorderThickness=new Thickness(0),FontFamily=new FontFamily("Consolas"),FontSize=13,Padding=new Thickness(12),Document=new FlowDocument{PagePadding=new Thickness(0)}};
             var renderer=new AnsiTerminalRenderer(output);
             var stack=new DockPanel{LastChildFill=true,Background=bg,Margin=new Thickness(3)};
             var terminalToolbar = new StackPanel { Orientation = Orientation.Horizontal, Margin = new Thickness(0, 0, 0, 6) };
